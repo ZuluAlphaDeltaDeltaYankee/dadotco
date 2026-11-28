@@ -1,0 +1,11 @@
+varying vec4 Position;
+
+void main() 
+{
+    Position = gl_Vertex;
+    gl_TexCoord[0] = gl_MultiTexCoord0;
+    gl_Position = Position;
+}
+
+
+

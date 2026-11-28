@@ -1,0 +1,21 @@
+newmtl initialShadingGroupp
+illum 4
+Kd 0.00 0.00 0.00
+Ka 0.00 0.00 0.00
+Tf 1.00 1.00 1.00
+map_Kd CoffeeMakerTexture.dds
+Ni 1.00
+newmtl lambert2SGq
+illum 4
+Kd 0.00 0.00 0.00
+Ka 0.00 0.00 0.00
+Tf 1.00 1.00 1.00
+map_Kd CoffeePotTexture.dds
+Ni 1.00
+newmtl lambert4SGr
+illum 4
+Kd 0.00 0.00 0.00
+Ka 0.00 0.00 0.00
+Tf 1.00 1.00 1.00
+map_Kd CoffeeTexture.dds
+Ni 1.00

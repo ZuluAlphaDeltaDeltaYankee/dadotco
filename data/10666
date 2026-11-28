@@ -1,0 +1,16 @@
+uniform mat4 mWorldViewProj;
+uniform vec4 mClipPlane;
+varying vec4 Color;
+varying float ClipDistance;
+
+void main()
+{
+   gl_TexCoord[0] = gl_MultiTexCoord0;
+   Color = gl_Color;
+   gl_Position = mWorldViewProj * gl_Vertex;
+   
+   if (mClipPlane != vec4(0.0))
+      ClipDistance = dot(mClipPlane, vec4(gl_Position));//gl_Position;//mView * WorldPosition;
+   else 
+      ClipDistance = 1.0;
+}

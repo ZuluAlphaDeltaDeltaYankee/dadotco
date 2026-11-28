@@ -1,0 +1,56 @@
+varying mat3 TangentToWorld;
+varying vec3 ViewDirection;
+varying vec4 WorldPosition;
+varying vec4 ReflectionMapSamplingPos;
+varying vec4 ShadowMapSamplingPos;
+varying vec4 MVar;
+
+uniform mat4 world;
+uniform mat4 view;
+uniform mat4 projection;
+uniform vec3 cameraPosition;
+uniform float texScale;
+uniform mat4 xReflectionView;
+
+// ****************************************************************************
+//                             Shadowmap Parameters
+// ****************************************************************************
+uniform mat4 mWorldViewProj;
+uniform mat4 mWorldViewProj2;
+uniform vec3 LightPos;
+uniform float MaxD;
+uniform float MAPRES;
+
+void main()
+{
+   WorldPosition = world * gl_Vertex;
+
+   // Calculate view direction from the eye to the surface, unnormalized
+   vec3 eyePosition = (gl_ModelViewMatrixTranspose * -view[3]).xyz;    
+   
+   // Build tangent space to world space matrix
+   TangentToWorld[0] = normalize(world * vec4(gl_MultiTexCoord1.xyz, 0.0)).xyz; // tangent
+   TangentToWorld[1] = normalize(world * vec4(gl_MultiTexCoord2.xyz, 0.0)).xyz; // binormal
+   TangentToWorld[2] = normalize(world * vec4(gl_Normal, 0.0)).xyz;
+   
+   ViewDirection = WorldPosition.xyz - eyePosition;
+   
+   // Texture coordinates get interpolated for pixel shader
+   gl_TexCoord[0] = gl_MultiTexCoord0 * texScale;
+   
+   gl_Position = mWorldViewProj * gl_Vertex;
+   
+   // Get the matrices for reflection projection
+   mat4 preReflectionViewProjection = projection * xReflectionView;
+   mat4 preWorldReflectionViewProjection = preReflectionViewProjection * world;
+	
+   ReflectionMapSamplingPos = xReflectionView * gl_Vertex;
+
+   vec4 SMPos = mWorldViewProj2 * vec4(gl_Vertex.xyz, 1.0);
+   SMPos.xy /= 2.0;
+   ShadowMapSamplingPos = SMPos;
+
+   vec3 LightDir = normalize(LightPos - gl_Vertex.xyz);
+
+   MVar = vec4(SMPos.z, dot(normalize(gl_Normal.xyz), LightDir), MaxD, 1.0 / MAPRES);
+}

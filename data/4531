@@ -1,0 +1,20 @@
+# This file uses centimeters as units for non-parametric coordinates.
+
+mtllib JellyDisplay.mtl
+g default
+v -6.734903 4.679017 -0.083601
+v -6.734903 -4.679017 -0.083601
+v 6.734903 4.679017 -0.083601
+v 6.734903 -4.679017 -0.083601
+vt 0.975581 0.321399
+vt 0.975581 0.978078
+vt 0.012886 0.978078
+vt 0.012886 0.321399
+vn 0.000000 0.000000 -1.000000
+vn 0.000000 0.000000 -1.000000
+vn 0.000000 0.000000 -1.000000
+vn 0.000000 0.000000 -1.000000
+s off
+g pCube2
+usemtl bakedjellydisplaySG
+f 2/1/1 1/2/2 3/3/3 4/4/4

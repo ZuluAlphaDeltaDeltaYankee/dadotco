@@ -1,0 +1,20 @@
+# This file uses centimeters as units for non-parametric coordinates.
+
+mtllib VideoRentalScroll.mtl
+g default
+v -1.237499 4.107934 0.851925
+v -1.237499 4.107934 3.572121
+v -1.237499 5.738246 3.572121
+v -1.237499 5.738246 0.851925
+vt 0.000000 0.000000
+vt 0.207526 0.000000
+vt 0.207526 1.000000
+vt 0.000000 1.000000
+vn -1.000000 0.000000 0.000000
+vn -1.000000 0.000000 0.000000
+vn -1.000000 0.000000 0.000000
+vn -1.000000 0.000000 0.000000
+s off
+g polySurface879
+usemtl initialShadingGroup
+f 1/1/1 2/2/2 3/3/3 4/4/4

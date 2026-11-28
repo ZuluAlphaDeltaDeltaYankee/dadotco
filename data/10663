@@ -1,0 +1,15 @@
+uniform float meterValue;// = 0.5;
+uniform sampler2D diffuseSampler;
+uniform sampler2D meterSample;
+
+void main()
+{    
+    vec4 tex = texture2D(meterSample, gl_TexCoord[0].xy);
+    vec4 meter = vec4(ceil((meterValue - tex.r)));
+    meter.a = min(tex.g, meter.a);
+	meter.a *= tex.a;
+	
+    vec4 Color = texture2D(diffuseSampler, gl_TexCoord[0].xy);
+    meter.rgb = Color.rgb;
+    gl_FragColor = meter;
+}

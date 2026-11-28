@@ -1,0 +1,20 @@
+# This file uses centimeters as units for non-parametric coordinates.
+
+mtllib ATank8.mtl
+g ATank8:default1
+v -11.236435 10.000000 7.325008
+v 13.763565 10.000000 7.325008
+v -11.236435 10.000000 -7.325008
+v 13.763565 10.000000 -7.325008
+vt -0.852901 -0.344382
+vt 2.028941 -0.344382
+vt -0.852902 1.344382
+vt 2.028941 1.344382
+vn 0.000000 1.000000 0.000000
+vn 0.000000 1.000000 0.000000
+vn 0.000000 1.000000 0.000000
+vn 0.000000 1.000000 0.000000
+s off
+g ATank8:glass8 ATank8:group25 ATank8:group26 ATank8:polySurface1
+usemtl initialShadingGroup
+f 1/1/1 2/2/2 4/4/3 3/3/4

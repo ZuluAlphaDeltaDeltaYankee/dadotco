@@ -1,0 +1,75 @@
+
+texture DiffuseMap;
+sampler2D diffuseSampler : register( s0 ) = sampler_state {
+    Texture = <DiffuseMap>;
+    MinFilter = Linear;
+    MipFilter = Linear;
+    MagFilter = Linear;
+    AddressU = Wrap;
+    AddressV = Wrap;
+};
+
+texture MeterMap;
+sampler2D meterSample : register( s1 ) = sampler_state {
+    Texture = <MeterMap>;
+    MinFilter = Linear;
+    MipFilter = Linear;
+    MagFilter = Linear;
+    AddressU = Wrap;
+    AddressV = Wrap;
+};
+
+float meterValue = 0.5;
+float meterAlpha = 1.0;
+
+struct VertexShaderOutput
+{
+   float4 Position            : POSITION0;
+   float2 TexCoords           : TEXCOORD0;
+   float4 Pos            	  : TEXCOORD1;
+};
+
+struct PixelShaderInput
+{
+   float4 Position            : POSITION0;
+   float2 texCoord            : TEXCOORD0;
+   float4 Pos            	  : TEXCOORD1;
+};
+
+VertexShaderOutput BasicVS(
+   float4 Position            : POSITION,
+   float2 TexCoords           : TEXCOORD0
+   )
+{
+   VertexShaderOutput output;
+
+   output.Position = Position;
+   output.Pos = Position;
+   output.TexCoords = TexCoords;
+  
+   return output;
+}
+
+float4 MyShader(PixelShaderInput input) : COLOR0
+{    
+    float4 tex = tex2D(meterSample, input.texCoord);
+    float4 meter = ceil((meterValue - tex.r));
+    meter.a = min(tex.g, meter.a);
+	meter.a *= tex.a;
+	
+	float4 Color = tex2D(diffuseSampler, input.texCoord);
+    meter.rgb = Color.rgb;
+    meter.a *= meterAlpha;
+    return meter;
+}
+
+technique Technique1
+{
+    pass P0
+    {       
+		Texture[0] = <DiffuseMap>;
+		Texture[1] = <MeterMap>;
+		VertexShader = compile ps_2_0 BasicVS();
+        PixelShader = compile ps_2_0 MyShader();
+    }
+}

@@ -1,0 +1,39 @@
+newmtl bakedmagazinerack_surfaceShader1SG_polySurface3SG
+illum 4
+Kd 0.00 0.00 0.00
+Ka 0.00 0.00 0.00
+Tf 1.00 1.00 1.00
+map_Kd SodaTowerTexture.dds
+Ni 1.00
+newmtl bakedsodacrane_surfaceShader1SG_SodaTower_polySurface3SG
+illum 4
+Kd 0.00 0.00 0.00
+Ka 0.00 0.00 0.00
+Tf 1.00 1.00 1.00
+map_Kd SodaTowerMotorTexture.dds
+Ni 1.00
+newmtl bakedsodagirder_surfaceShader1SG_SodaTower_pCube1SG1
+illum 4
+Kd 0.00 0.00 0.00
+Ka 0.00 0.00 0.00
+Tf 1.00 1.00 1.00
+Ni 1.00
+newmtl bakedsodagirder_surfaceShader1SG_pCube1SG
+illum 4
+Kd 0.00 0.00 0.00
+Ka 0.00 0.00 0.00
+Tf 1.00 1.00 1.00
+Ni 1.00
+newmtl bakedsodaplatform_surfaceShader1SG_polySurface2SG
+illum 4
+Kd 0.00 0.00 0.00
+Ka 0.00 0.00 0.00
+Tf 1.00 1.00 1.00
+map_Kd SodaTowerCraneTexture.dds
+Ni 1.00
+newmtl initialShadingGroup
+illum 4
+Kd 0.50 0.50 0.50
+Ka 0.00 0.00 0.00
+Tf 1.00 1.00 1.00
+Ni 1.00

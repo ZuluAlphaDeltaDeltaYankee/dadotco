@@ -1,0 +1,12 @@
+newmtl b_b_b_b_b_b_b_b_initialShadingGroup_polySurface66SG1_polySurface66SG_polySurface66SG_polySurface66SG_polySurface66SG_polySurface66SG_polySurface66SG_polySurface66SG
+illum 4
+Kd 0.00 0.00 0.00
+Ka 0.00 0.00 0.00
+Tf 1.00 1.00 1.00
+Ni 0.00
+newmtl b_b_lambert6SG_polySurface26SG_polySurface26SG
+illum 4
+Kd 0.00 0.00 0.00
+Ka 0.00 0.00 0.00
+Tf 1.00 1.00 1.00
+Ni 0.00

@@ -1,0 +1,97 @@
+// ****************************************************************************
+//                              Output Parameters
+// ****************************************************************************
+varying mat3 TangentToWorld;
+varying vec4 WorldPosition;
+
+// ****************************************************************************
+//                              Standard Parameters
+// ****************************************************************************
+uniform mat4 mWorld;
+uniform mat4 mWorldViewProj;
+uniform bool mSkinned;
+
+// ****************************************************************************
+//                             Skinning Parameters
+// ****************************************************************************
+#define MaxBones 75                           // Max bones shader can support
+#define RowCount 3
+uniform vec4 mJointTransform[MaxBones * RowCount];              // Bone matrices
+
+// ****************************************************************************
+//                                 VERTEX SHADER
+// ****************************************************************************
+void main()
+{
+	// *************************************************************************
+	//                              Non-skinned Objects
+	// *************************************************************************
+	// Calculate mWorld normal, mWorld position, and object position
+	
+	vec4 Tangent = vec4(gl_MultiTexCoord1.xyz, 0.0);
+	vec4 Normal = vec4(gl_Normal, 0.0);   
+
+	if (!mSkinned)
+	{
+		gl_Position = mWorldViewProj * gl_Vertex;
+		WorldPosition = mWorld * gl_Vertex;
+			
+		// Build tangent space to mWorld space matrix
+		TangentToWorld[0] = normalize(mWorld * Tangent).rgb;
+		TangentToWorld[2] = normalize(mWorld * Normal).rgb;
+		TangentToWorld[1] = cross(TangentToWorld[0], TangentToWorld[2]);
+	}
+	else
+	{
+		vec4 MeshPos = vec4(gl_Vertex.xyz, 1.0);
+
+		int verCol = (int(gl_Color.r * 255.9) - 1) * RowCount;
+		mat4 matTran;
+		matTran[0] = mJointTransform[verCol];
+		matTran[1] = mJointTransform[verCol+1];
+		matTran[2] = mJointTransform[verCol+2];
+		matTran[3] = vec4(0, 0, 0, 1);
+		matTran *= gl_MultiTexCoord2.x;
+
+		mat4 temp;
+		verCol = (int(gl_Color.g * 255.9) - 1) * RowCount;
+		temp[0] = mJointTransform[verCol];
+		temp[1] = mJointTransform[verCol+1];
+		temp[2] = mJointTransform[verCol+2];
+		temp[3] = vec4(0, 0, 0, 1); 
+		if(verCol != 0)
+		  matTran += temp * gl_MultiTexCoord2.y;
+
+		verCol = (int(gl_Color.b * 255.9) - 1)  * RowCount;
+		temp[0] = mJointTransform[verCol];
+		temp[1] = mJointTransform[verCol+1];
+		temp[2] = mJointTransform[verCol+2];
+		temp[3] = vec4(0, 0, 0, 1);  
+		if(verCol != 0)
+		  matTran += temp * gl_MultiTexCoord2.z;
+
+		verCol = (int(gl_Color.a * 255.9) - 1)  * RowCount;
+		temp[0] = mJointTransform[verCol];
+		temp[1] = mJointTransform[verCol+1];
+		temp[2] = mJointTransform[verCol+2];
+		temp[3] = vec4(0, 0, 0, 1); 
+		if(verCol != 0)
+		  matTran += temp * gl_MultiTexCoord3.x;
+
+		// Apply final transformation.
+		MeshPos = MeshPos * matTran;
+		gl_Position = mWorldViewProj * MeshPos;
+		WorldPosition = mWorld * MeshPos;
+		TangentToWorld[0] = normalize(mWorld * (Tangent * matTran)).rgb;
+		TangentToWorld[2] = normalize(mWorld * (Normal * matTran)).rgb;
+		TangentToWorld[1] = cross(TangentToWorld[0], TangentToWorld[2]);	
+	}
+
+	// For glow, let's flip the normal.
+	TangentToWorld[2] = -TangentToWorld[2];
+
+	// Texture coordinates get interpolated for pixel shader
+	gl_TexCoord[0] = gl_MultiTexCoord0;
+	
+	//gl_ClipDistance[0] = dot(mClipPlane, vec4(gl_Position));
+}

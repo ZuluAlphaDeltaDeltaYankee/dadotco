@@ -1,0 +1,176 @@
+// ****************************************************************************
+// ***                      Octodad Base Shader                             ***
+// ***                            Shader Model 2.0                          *** 
+// ****************************************************************************
+
+#define MAX_LIGHTS_PER_OBJECT       4
+
+// ****************************************************************************
+//                              Standard Parameters
+// ****************************************************************************
+
+struct Light 
+{
+   float4 color;
+   float4 position;
+   float falloff;
+   float range;
+};
+
+float4x4 world;
+float4x4 view;
+float4x4 mWorldViewProj;
+
+Light lights[MAX_LIGHTS_PER_OBJECT];                                                      
+float4 ambientLightColor = float4(1,1,1,1);
+float4 highlightColor = float4(0,0,0,1);
+bool isHighlighted = false;
+float alphaOverride = 1;
+
+// ****************************************************************************
+//                               Texture Samplers
+// ****************************************************************************
+texture diffuseTexture  <
+    string ResourceName = "default_color.dds";
+    string UIName =  "Diffuse Texture";
+    string ResourceType = "2D";
+>;
+
+sampler2D diffuseSampler = sampler_state {
+    Texture = <gColorTexture>;
+#if DIRECT3D_VERSION >= 0xa00
+    Filter = MIN_MAG_MIP_LINEAR;
+#else /* DIRECT3D_VERSION < 0xa00 */
+    MinFilter = Linear;
+    MipFilter = Linear;
+    MagFilter = Linear;
+#endif /* DIRECT3D_VERSION */
+    AddressU = Wrap;
+    AddressV = Wrap;
+};  
+
+// ****************************************************************************
+//                          Shader Input/Output Structs
+// ****************************************************************************
+struct VertexShaderOutput
+{
+   float4 Position            : POSITION0;
+   float2 TexCoord            : TEXCOORD0;
+   float4 WorldPosition       : TEXCOORD1;
+   float4 Normal              : TEXCOORD2;
+};
+
+struct PixelShaderInput
+{
+   float2 TexCoord            : TEXCOORD0;
+   float4 WorldPosition       : TEXCOORD1;
+   float4 Normal              : TEXCOORD2;
+};
+
+// ****************************************************************************
+//                                 VERTEX SHADER
+// ****************************************************************************
+VertexShaderOutput BasicVS(
+   float4 Position            : POSITION,
+   float3 Normal              : NORMAL,
+   float2 TexCoord            : TEXCOORD0
+   )
+{
+   VertexShaderOutput output;
+   // *************************************************************************
+   //                              Non-skinned Objects
+   // *************************************************************************
+   // Calculate world normal, world position, and object position
+
+   output.WorldPosition =  mul(Position, world);
+   output.Position = mul(float4(Position.x,Position.y,Position.z,1.0), mWorldViewProj);
+
+   // Calculate view direction from the eye to the surface, unnormalized
+   float3 eyePosition = mul(-view._m30_m31_m32_m33, transpose(view)).xyz;    
+ 
+   output.Normal.xyz = normalize(mul(float4(Normal,0), world)).xyz;
+   
+   // Angle between vertex normal and camera direction
+   output.Normal.w = dot(output.Normal.xyz, normalize(eyePosition - output.WorldPosition.xyz));   
+  
+   // Texture coordinates get interpolated for pixel shader
+   output.TexCoord.x = TexCoord.x; //* texScale; 
+   output.TexCoord.y = TexCoord.y; //* texScale; 
+
+   // Returns the structure we initialized, to be sent to pixel shader
+   return output;
+}
+
+// ****************************************************************************
+//                                 PIXEL SHADER
+// ****************************************************************************
+float4 IxionPS(PixelShaderInput input) : COLOR
+{
+   // *************************************************************************
+   //                    Set the diffuse color
+   // *************************************************************************
+   float4 diffuseColor = tex2D(diffuseSampler, input.TexCoord);
+   float4 color = ambientLightColor * diffuseColor;
+   
+   // *************************************************************************
+   //                        Calculate the point lights
+   // *************************************************************************
+   float3 lightVector = lights[0].position.xyz - input.WorldPosition.xyz;
+   float baseIntensity = pow(saturate((lights[0].range - length(lightVector)) / lights[0].range),
+      lights[0].falloff);
+   float diffuseIntensity = saturate(max(0, dot(normalize(lightVector), input.Normal.xyz)));
+   color += diffuseIntensity * lights[0].color * diffuseColor * baseIntensity;
+   
+   lightVector = lights[1].position.xyz - input.WorldPosition.xyz;
+   baseIntensity = pow(saturate((lights[1].range - length(lightVector)) / lights[1].range),
+      lights[1].falloff);
+   diffuseIntensity = saturate(max(0, dot(normalize(lightVector), input.Normal.xyz)));
+   color += diffuseIntensity * lights[1].color * diffuseColor * baseIntensity;
+   
+   lightVector = lights[2].position.xyz - input.WorldPosition.xyz;
+   baseIntensity = pow(saturate((lights[2].range - length(lightVector)) / lights[2].range),
+      lights[2].falloff);
+   diffuseIntensity = saturate(max(0, dot(normalize(lightVector), input.Normal.xyz)));
+   //color += diffuseIntensity * lights[2].color * diffuseColor * baseIntensity;
+   
+   // *************************************************************************
+   //                   Calculate additional object highlight
+   // *************************************************************************
+   if (isHighlighted)
+   {
+      color.rgb = lerp(highlightColor.rgb, color.rgb,  min(1.0, input.Normal.w * 2));
+      color.rgb += (highlightColor.rgb * 0.2);
+   }
+   
+   // *************************************************************************
+   //                   Calculate Transparency
+   // ************************************************************************* 
+   if (alphaOverride < 1.0)
+   {  
+      color.a *= lerp(0, 1, 0.5 - input.Normal.w);
+      color.a = max(0, color.a);
+      color.a += alphaOverride;
+   }
+   return color;     
+}
+
+
+technique IxionShader
+{
+   pass P0
+   {
+      // Sampler states
+      MagFilter[0] = LINEAR;
+      MinFilter[0] = LINEAR;
+      MipFilter[0] = LINEAR;
+      AddressU[0] = WRAP;
+      AddressV[0] = WRAP;
+
+      // Texture states
+      Texture[0] = <diffuseTexture>;
+
+      //Pixel Shader States
+      VertexShader = compile vs_2_0 BasicVS();     
+      PixelShader = compile ps_2_0 IxionPS();
+   }
+}

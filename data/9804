@@ -1,0 +1,331 @@
+<?xml version="1.0" encoding="utf-8"?>
+<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1">
+  <asset>
+    <contributor>
+      <author></author>
+      <authoring_tool>FBX COLLADA exporter</authoring_tool>
+      <comments></comments>
+    </contributor>
+    <created>2014-06-11T21:10:01Z</created>
+    <keywords></keywords>
+    <modified>2014-06-11T21:10:01Z</modified>
+    <revision></revision>
+    <subject></subject>
+    <title></title>
+    <unit meter="0.010000" name="centimeter"></unit>
+    <up_axis>Y_UP</up_axis>
+  </asset>
+  <library_images>
+    <image id="pasted__pasted__file3-image" name="pasted__pasted__file3">
+      <init_from>TileFloor2.dds</init_from>
+    </image>
+  </library_images>
+  <library_materials>
+    <material id="lambert7" name="lambert7">
+      <instance_effect url="#lambert7-fx"/>
+    </material>
+  </library_materials>
+  <library_effects>
+    <effect id="lambert7-fx" name="lambert7">
+      <profile_COMMON>
+        <technique sid="standard">
+          <lambert>
+            <emission>
+              <color sid="emission">0.000000  0.000000 0.000000 1.000000</color>
+            </emission>
+            <ambient>
+              <color sid="ambient">1.000000  1.000000 1.000000 1.000000</color>
+            </ambient>
+            <diffuse>
+              <texture texture="pasted__pasted__file3-image" texcoord="CHANNEL0">
+                <extra>
+                  <technique profile="MAYA">
+                    <wrapU sid="wrapU0">TRUE</wrapU>
+                    <wrapV sid="wrapV0">TRUE</wrapV>
+                    <blend_mode>NONE</blend_mode>
+                  </technique>
+                </extra>
+              </texture>
+            </diffuse>
+            <transparent opaque="RGB_ZERO">
+              <color sid="transparent">0.000000  0.000000 0.000000 1.000000</color>
+            </transparent>
+            <transparency>
+              <float sid="transparency">1.000000</float>
+            </transparency>
+          </lambert>
+        </technique>
+      </profile_COMMON>
+    </effect>
+  </library_effects>
+  <library_geometries>
+    <geometry id="Restaurant7-lib" name="Restaurant7Mesh">
+      <mesh>
+        <source id="Restaurant7-POSITION">
+          <float_array id="Restaurant7-POSITION-array" count="96">
+-4.749999 0.000000 41.125000
+-4.749999 0.000000 45.875000
+-4.999450 0.000000 46.128098
+-4.998900 0.000000 40.875000
+15.500000 0.000000 63.250000
+15.500000 0.000000 61.750000
+10.750000 0.000000 61.750000
+10.750000 0.000000 63.250000
+15.750000 0.000000 61.750000
+10.498451 0.000000 61.750000
+15.750000 0.000000 61.999630
+10.498451 0.000000 61.999630
+9.000000 -0.000000 27.000000
+7.049698 0.000000 27.750000
+8.950302 -0.000000 27.750000
+9.000000 -0.000000 27.700302
+20.000000 -0.000000 27.000000
+-5.028931 -0.000000 27.750000
+-5.000000 -0.000000 62.000000
+-4.739600 -0.000000 40.875000
+-4.760398 -0.000000 46.121895
+20.000000 -0.000000 62.000000
+-21.250000 -0.000000 45.875000
+-21.250000 -0.000000 41.125000
+-21.250069 -0.000000 46.126553
+-21.249931 -0.000000 40.875000
+-21.000549 -0.000000 40.871902
+-21.001099 -0.000000 46.125000
+-21.000000 0.000000 26.997633
+-21.000000 0.000000 52.998817
+-38.000000 0.000000 26.997633
+-38.000000 -0.000000 52.997635
+</float_array>
+          <technique_common>
+            <accessor source="#Restaurant7-POSITION-array" count="32" stride="3">
+              <param name="X" type="float"/>
+              <param name="Y" type="float"/>
+              <param name="Z" type="float"/>
+            </accessor>
+          </technique_common>
+        </source>
+        <source id="Restaurant7-Normal0">
+          <float_array id="Restaurant7-Normal0-array" count="252">
+-0.000000 1.000000 -0.000000
+-0.000000 1.000000 -0.000000
+-0.000000 1.000000 -0.000000
+0.000001 1.000000 0.000000
+0.000001 1.000000 0.000000
+0.000001 1.000000 0.000000
+-0.000000 1.000000 -0.000000
+-0.000000 1.000000 -0.000000
+-0.000000 1.000000 -0.000000
+-0.000000 1.000000 0.000000
+-0.000000 1.000000 0.000000
+-0.000000 1.000000 0.000000
+-0.000000 1.000000 0.000000
+-0.000000 1.000000 0.000000
+-0.000000 1.000000 0.000000
+0.000000 1.000000 0.000000
+0.000000 1.000000 0.000000
+0.000000 1.000000 0.000000
+0.000000 1.000000 0.000000
+0.000000 1.000000 0.000000
+0.000000 1.000000 0.000000
+0.000000 1.000000 -0.000000
+0.000000 1.000000 -0.000000
+0.000000 1.000000 -0.000000
+0.000000 1.000000 -0.000000
+0.000000 1.000000 -0.000000
+0.000000 1.000000 -0.000000
+-0.000000 1.000000 0.000000
+-0.000000 1.000000 0.000000
+-0.000000 1.000000 0.000000
+-0.000000 1.000000 -0.000000
+-0.000000 1.000000 -0.000000
+-0.000000 1.000000 -0.000000
+-0.000000 1.000000 -0.000000
+-0.000000 1.000000 -0.000000
+-0.000000 1.000000 -0.000000
+0.000000 1.000000 -0.000000
+0.000000 1.000000 -0.000000
+0.000000 1.000000 -0.000000
+0.000000 1.000000 -0.000000
+0.000000 1.000000 -0.000000
+0.000000 1.000000 -0.000000
+0.000000 1.000000 -0.000000
+0.000000 1.000000 -0.000000
+0.000000 1.000000 -0.000000
+0.000001 1.000000 -0.000000
+0.000001 1.000000 -0.000000
+0.000001 1.000000 -0.000000
+-0.000000 1.000000 0.000000
+-0.000000 1.000000 0.000000
+-0.000000 1.000000 0.000000
+-0.000000 1.000000 0.000000
+-0.000000 1.000000 0.000000
+-0.000000 1.000000 0.000000
+-0.000000 1.000000 0.000000
+-0.000000 1.000000 0.000000
+-0.000000 1.000000 0.000000
+-0.000000 1.000000 0.000000
+-0.000000 1.000000 0.000000
+-0.000000 1.000000 0.000000
+0.000000 1.000000 -0.000000
+0.000000 1.000000 -0.000000
+0.000000 1.000000 -0.000000
+-0.000000 1.000000 0.000000
+-0.000000 1.000000 0.000000
+-0.000000 1.000000 0.000000
+-0.000000 1.000000 -0.000000
+-0.000000 1.000000 -0.000000
+-0.000000 1.000000 -0.000000
+0.000000 1.000000 0.000000
+0.000000 1.000000 0.000000
+0.000000 1.000000 0.000000
+0.000000 1.000000 0.000000
+0.000000 1.000000 0.000000
+0.000000 1.000000 0.000000
+0.000000 1.000000 0.000000
+0.000000 1.000000 0.000000
+0.000000 1.000000 0.000000
+0.000000 1.000000 0.000000
+0.000000 1.000000 0.000000
+0.000000 1.000000 0.000000
+0.000000 1.000000 0.000000
+0.000000 1.000000 0.000000
+0.000000 1.000000 0.000000
+</float_array>
+          <technique_common>
+            <accessor source="#Restaurant7-Normal0-array" count="84" stride="3">
+              <param name="X" type="float"/>
+              <param name="Y" type="float"/>
+              <param name="Z" type="float"/>
+            </accessor>
+          </technique_common>
+        </source>
+        <source id="Restaurant7-UV0">
+          <float_array id="Restaurant7-UV0-array" count="64">
+5.757759 2.198216
+7.382081 2.170598
+7.382103 2.196760
+5.781291 0.533985
+5.756236 0.534659
+5.782357 0.508106
+7.408447 2.170574
+7.408591 2.327799
+7.906324 2.170122
+7.906472 2.327343
+5.781904 0.010234
+8.374710 -1.472615
+7.221817 -1.398174
+7.221750 -1.471575
+8.378015 2.195900
+7.216611 -1.392959
+7.932526 2.170098
+7.932551 2.196263
+5.782968 -0.015971
+5.751386 -1.391629
+5.755790 -0.015946
+7.017401 -1.392779
+5.492296 1.248529
+5.467600 0.527348
+5.493725 0.527241
+5.468790 -0.023723
+5.498120 -1.479885
+5.494959 -0.023993
+3.708418 1.244608
+5.467663 0.500951
+3.714232 -1.483687
+5.468726 0.002510
+</float_array>
+          <technique_common>
+            <accessor source="#Restaurant7-UV0-array" count="32" stride="2">
+              <param name="S" type="float"/>
+              <param name="T" type="float"/>
+            </accessor>
+          </technique_common>
+        </source>
+        <source id="Restaurant7-UV1">
+          <float_array id="Restaurant7-UV1-array" count="64">
+0.813532 0.203044
+0.902303 0.201534
+0.902304 0.202964
+0.814819 0.112092
+0.813449 0.112129
+0.814877 0.110678
+0.903744 0.201533
+0.903751 0.210125
+0.930954 0.201508
+0.930961 0.210100
+0.814852 0.083469
+0.956551 0.002431
+0.893545 0.006499
+0.893541 0.002487
+0.956731 0.202917
+0.893260 0.006784
+0.932385 0.201507
+0.932386 0.202937
+0.814910 0.082037
+0.813184 0.006856
+0.813425 0.082038
+0.882373 0.006794
+0.510079 0.591422
+0.508730 0.552055
+0.510157 0.552049
+0.508795 0.521973
+0.510396 0.442485
+0.510224 0.521958
+0.412701 0.591208
+0.508734 0.550614
+0.413018 0.442277
+0.508792 0.523405
+</float_array>
+          <technique_common>
+            <accessor source="#Restaurant7-UV1-array" count="32" stride="2">
+              <param name="S" type="float"/>
+              <param name="T" type="float"/>
+            </accessor>
+          </technique_common>
+        </source>
+        <vertices id="Restaurant7-VERTEX">
+          <input semantic="POSITION" source="#Restaurant7-POSITION"/>
+        </vertices>
+        <triangles count="28" material="lambert7">
+          <input semantic="VERTEX" offset="0" source="#Restaurant7-VERTEX"/>
+          <input semantic="NORMAL" offset="1" source="#Restaurant7-Normal0"/>
+          <input semantic="TEXCOORD" offset="2" set="0" source="#Restaurant7-UV0"/>
+          <input semantic="TEXCOORD" offset="3" set="1" source="#Restaurant7-UV1"/>
+          <p> 18 0 0 0 11 1 2 2 9 2 1 1 20 3 3 3 2 4 4 4 18 5 0 0 20 6 3 3 18 7 0 0 9 8 1 1 1 9 5 5 9 10 1 1 6 11 6 6 9 12 1 1 1 13 5 5 20 14 3 3 7 15 7 7 4 16 9 9 5 17 8 8 7 18 7 7 5 19 8 8 6 20 6 6 1 21 5 5 5 22 8 8 0 23 10 10 5 24 8 8 1 25 5 5 6 26 6 6 16 27 11 11 12 28 13 13 15 29 12 12 16 30 11 11 14 31 15 15 21 32 14 14 14 33 15 15 16 34 11 11 15 35 12 12 8 36 16 16 10 37 17 17 21 38 14 14 19 39 18 18 5 40 8 8 8 41 16 16 5 42 8 8 19 43 18 18 0 44 10 10 17 45 19 19 3 46 20 20 19 47 18 18 8 48 16 16 14 49 15 15 19 50 18 18 19 51 18 18 13 52 21 21 17 53 19 19 14 54 15 15 8 55 16 16 21 56 14 14 19 57 18 18 14 58 15 15 13 59 21 21 29 60 22 22 27 61 24 24 24 62 23 23 25 63 25 25 26 64 27 27 28 65 26 26 31 66 28 28 29 67 22 22 24 68 23 23 31 69 28 28 24 70 23 23 22 71 29 29 31 72 28 28 23 73 31 31 30 74 30 30 23 75 31 31 31 76 28 28 22 77 29 29 30 78 30 30 23 79 31 31 25 80 25 25 25 81 25 25 28 82 26 26 30 83 30 30</p>
+        </triangles>
+      </mesh>
+    </geometry>
+  </library_geometries>
+  <library_visual_scenes>
+    <visual_scene id="" name="">
+      <node name="Restaurant7" id="Restaurant7" sid="Restaurant7">
+        <matrix sid="matrix">1.000000 0.000000 0.000000 0.000000 0.000000 1.000000 0.000000 0.000000 0.000000 0.000000 1.000000 0.000000 0.000000 0.000000 0.000000 1.000000</matrix>
+        <instance_geometry url="#Restaurant7-lib">
+          <bind_material>
+            <technique_common>
+              <instance_material symbol="lambert7" target="#lambert7"/>
+            </technique_common>
+          </bind_material>
+        </instance_geometry>
+        <extra>
+          <technique profile="FCOLLADA">
+            <visibility>1.000000</visibility>
+          </technique>
+        </extra>
+      </node>
+      <extra>
+        <technique profile="MAX3D">
+          <frame_rate>24.000000</frame_rate>
+        </technique>
+        <technique profile="FCOLLADA">
+          <start_time>0.041667</start_time>
+          <end_time>2.000000</end_time>
+        </technique>
+      </extra>
+    </visual_scene>
+  </library_visual_scenes>
+  <scene>
+    <instance_visual_scene url="#"></instance_visual_scene>
+  </scene>
+</COLLADA>
+

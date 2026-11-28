@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="utf-8"?>
+<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1">
+  <asset>
+    <contributor>
+      <author></author>
+      <authoring_tool>FBX COLLADA exporter</authoring_tool>
+      <comments></comments>
+    </contributor>
+    <created>2014-08-21T17:34:14Z</created>
+    <keywords></keywords>
+    <modified>2014-08-21T17:34:14Z</modified>
+    <revision></revision>
+    <subject></subject>
+    <title></title>
+    <unit meter="0.010000" name="centimeter"></unit>
+    <up_axis>Y_UP</up_axis>
+  </asset>
+  <library_images>
+    <image id="pasted__file11-image" name="pasted__file11">
+      <init_from>Floor2.dds</init_from>
+    </image>
+  </library_images>
+  <library_materials>
+    <material id="lambert14" name="lambert14">
+      <instance_effect url="#lambert14-fx"/>
+    </material>
+  </library_materials>
+  <library_effects>
+    <effect id="lambert14-fx" name="lambert14">
+      <profile_COMMON>
+        <technique sid="standard">
+          <lambert>
+            <emission>
+              <color sid="emission">0.000000  0.000000 0.000000 1.000000</color>
+            </emission>
+            <ambient>
+              <color sid="ambient">0.000000  0.000000 0.000000 1.000000</color>
+            </ambient>
+            <diffuse>
+              <texture texture="pasted__file11-image" texcoord="CHANNEL0">
+                <extra>
+                  <technique profile="MAYA">
+                    <wrapU sid="wrapU0">TRUE</wrapU>
+                    <wrapV sid="wrapV0">TRUE</wrapV>
+                    <blend_mode>NONE</blend_mode>
+                  </technique>
+                </extra>
+              </texture>
+            </diffuse>
+            <transparent opaque="RGB_ZERO">
+              <color sid="transparent">0.000000  0.000000 0.000000 1.000000</color>
+            </transparent>
+            <transparency>
+              <float sid="transparency">1.000000</float>
+            </transparency>
+          </lambert>
+        </technique>
+      </profile_COMMON>
+    </effect>
+  </library_effects>
+  <library_geometries>
+    <geometry id="polySurface14-lib" name="polySurface14Mesh">
+      <mesh>
+        <source id="polySurface14-POSITION">
+          <float_array id="polySurface14-POSITION-array" count="36">
+-10.911620 -0.000000 11.000000
+-11.000000 0.000000 10.911620
+-20.000000 0.000000 -20.000000
+-20.000000 -0.000000 20.000000
+-11.000000 0.000000 -10.911620
+-10.911620 0.000000 -11.000000
+20.000000 -0.000000 20.000000
+10.911620 -0.000000 11.000000
+20.000000 0.000000 -20.000000
+11.000000 0.000000 -10.911620
+11.000000 0.000000 10.911620
+10.911620 0.000000 -11.000000
+</float_array>
+          <technique_common>
+            <accessor source="#polySurface14-POSITION-array" count="12" stride="3">
+              <param name="X" type="float"/>
+              <param name="Y" type="float"/>
+              <param name="Z" type="float"/>
+            </accessor>
+          </technique_common>
+        </source>
+        <source id="polySurface14-Normal0">
+          <float_array id="polySurface14-Normal0-array" count="108">
+-0.000000 1.000000 0.000000
+-0.000000 1.000000 0.000000
+-0.000000 1.000000 0.000000
+0.000000 1.000000 0.000000
+0.000000 1.000000 0.000000
+0.000000 1.000000 0.000000
+0.000000 1.000000 0.000000
+0.000000 1.000000 0.000000
+0.000000 1.000000 0.000000
+0.000000 1.000000 0.000000
+0.000000 1.000000 0.000000
+0.000000 1.000000 0.000000
+0.000000 1.000000 0.000000
+0.000000 1.000000 0.000000
+0.000000 1.000000 0.000000
+0.000000 1.000000 0.000000
+0.000000 1.000000 0.000000
+0.000000 1.000000 0.000000
+0.000000 1.000000 0.000000
+0.000000 1.000000 0.000000
+0.000000 1.000000 0.000000
+0.000000 1.000000 0.000000
+0.000000 1.000000 0.000000
+0.000000 1.000000 0.000000
+0.000000 1.000000 0.000000
+0.000000 1.000000 0.000000
+0.000000 1.000000 0.000000
+0.000000 1.000000 0.000000
+0.000000 1.000000 0.000000
+0.000000 1.000000 0.000000
+0.000000 1.000000 0.000000
+0.000000 1.000000 0.000000
+0.000000 1.000000 0.000000
+-0.000000 1.000000 0.000000
+-0.000000 1.000000 0.000000
+-0.000000 1.000000 0.000000
+</float_array>
+          <technique_common>
+            <accessor source="#polySurface14-Normal0-array" count="36" stride="3">
+              <param name="X" type="float"/>
+              <param name="Y" type="float"/>
+              <param name="Z" type="float"/>
+            </accessor>
+          </technique_common>
+        </source>
+        <source id="polySurface14-UV0">
+          <float_array id="polySurface14-UV0-array" count="24">
+-3.840157 -3.840157
+-1.867907 -1.887086
+-1.887086 -1.867907
+-1.887086 2.867907
+-3.840157 4.840157
+-1.867907 2.887086
+4.840157 -3.840157
+2.867907 -1.887086
+2.887086 -1.867907
+4.840157 4.840157
+2.887086 2.867907
+2.867907 2.887086
+</float_array>
+          <technique_common>
+            <accessor source="#polySurface14-UV0-array" count="12" stride="2">
+              <param name="S" type="float"/>
+              <param name="T" type="float"/>
+            </accessor>
+          </technique_common>
+        </source>
+        <source id="polySurface14-UV1">
+          <float_array id="polySurface14-UV1-array" count="24">
+0.491549 0.002396
+0.583173 0.093128
+0.582282 0.094019
+0.582282 0.314029
+0.491549 0.405652
+0.583173 0.314919
+0.894805 0.002396
+0.803182 0.093128
+0.804073 0.094019
+0.894805 0.405652
+0.804073 0.314029
+0.803182 0.314919
+</float_array>
+          <technique_common>
+            <accessor source="#polySurface14-UV1-array" count="12" stride="2">
+              <param name="S" type="float"/>
+              <param name="T" type="float"/>
+            </accessor>
+          </technique_common>
+        </source>
+        <vertices id="polySurface14-VERTEX">
+          <input semantic="POSITION" source="#polySurface14-POSITION"/>
+        </vertices>
+        <triangles count="12" material="lambert14">
+          <input semantic="VERTEX" offset="0" source="#polySurface14-VERTEX"/>
+          <input semantic="NORMAL" offset="1" source="#polySurface14-Normal0"/>
+          <input semantic="TEXCOORD" offset="2" set="0" source="#polySurface14-UV0"/>
+          <input semantic="TEXCOORD" offset="3" set="1" source="#polySurface14-UV1"/>
+          <p> 3 0 0 0 0 1 1 1 1 2 2 2 3 3 0 0 4 4 3 3 2 5 4 4 4 6 3 3 3 7 0 0 1 8 2 2 2 9 4 4 4 10 3 3 5 11 5 5 3 12 0 0 6 13 6 6 0 14 1 1 0 15 1 1 6 16 6 6 7 17 7 7 6 18 6 6 8 19 9 9 10 20 8 8 10 21 8 8 8 22 9 9 9 23 10 10 8 24 9 9 2 25 4 4 5 26 5 5 8 27 9 9 5 28 5 5 11 29 11 11 6 30 6 6 10 31 8 8 7 32 7 7 8 33 9 9 11 34 11 11 9 35 10 10</p>
+        </triangles>
+      </mesh>
+    </geometry>
+  </library_geometries>
+  <library_visual_scenes>
+    <visual_scene id="" name="">
+      <node name="polySurface6" id="polySurface6" sid="polySurface6">
+        <matrix sid="matrix">1.000000 0.000000 0.000000 0.000000 0.000000 1.000000 0.000000 0.000000 0.000000 0.000000 1.000000 0.000000 0.000000 0.000000 0.000000 1.000000</matrix>
+        <extra>
+          <technique profile="FCOLLADA">
+            <visibility>1.000000</visibility>
+          </technique>
+        </extra>
+        <node name="polySurface8" id="polySurface8" sid="polySurface8">
+          <matrix sid="matrix">1.000000 0.000000 0.000000 0.000000 0.000000 1.000000 0.000000 0.000000 0.000000 0.000000 1.000000 0.000000 0.000000 0.000000 0.000000 1.000000</matrix>
+          <extra>
+            <technique profile="FCOLLADA">
+              <visibility>1.000000</visibility>
+            </technique>
+          </extra>
+          <node name="polySurface9" id="polySurface9" sid="polySurface9">
+            <matrix sid="matrix">1.000000 0.000000 0.000000 0.000000 0.000000 1.000000 0.000000 0.000000 0.000000 0.000000 1.000000 0.000000 0.000000 0.000000 0.000000 1.000000</matrix>
+            <extra>
+              <technique profile="FCOLLADA">
+                <visibility>1.000000</visibility>
+              </technique>
+            </extra>
+            <node name="polySurface14" id="polySurface14" sid="polySurface14">
+              <matrix sid="matrix">1.000000 0.000000 0.000000 0.000000 0.000000 1.000000 0.000000 0.000000 0.000000 0.000000 1.000000 0.000000 0.000000 0.000000 0.000000 1.000000</matrix>
+              <instance_geometry url="#polySurface14-lib">
+                <bind_material>
+                  <technique_common>
+                    <instance_material symbol="lambert14" target="#lambert14"/>
+                  </technique_common>
+                </bind_material>
+              </instance_geometry>
+              <extra>
+                <technique profile="FCOLLADA">
+                  <visibility>1.000000</visibility>
+                </technique>
+              </extra>
+            </node>
+            <node name="transform3" id="transform3" sid="transform3">
+              <matrix sid="matrix">1.000000 0.000000 0.000000 0.000000 0.000000 1.000000 0.000000 0.000000 0.000000 0.000000 1.000000 0.000000 0.000000 0.000000 0.000000 1.000000</matrix>
+              <extra>
+                <technique profile="FCOLLADA">
+                  <visibility>0.000000</visibility>
+                </technique>
+              </extra>
+            </node>
+          </node>
+          <node name="transform2" id="transform2" sid="transform2">
+            <matrix sid="matrix">1.000000 0.000000 0.000000 0.000000 0.000000 1.000000 0.000000 0.000000 0.000000 0.000000 1.000000 0.000000 0.000000 0.000000 0.000000 1.000000</matrix>
+            <extra>
+              <technique profile="FCOLLADA">
+                <visibility>0.000000</visibility>
+              </technique>
+            </extra>
+          </node>
+        </node>
+        <node name="transform1" id="transform1" sid="transform1">
+          <matrix sid="matrix">1.000000 0.000000 0.000000 0.000000 0.000000 1.000000 0.000000 0.000000 0.000000 0.000000 1.000000 0.000000 0.000000 0.000000 0.000000 1.000000</matrix>
+          <extra>
+            <technique profile="FCOLLADA">
+              <visibility>0.000000</visibility>
+            </technique>
+          </extra>
+        </node>
+      </node>
+      <extra>
+        <technique profile="MAX3D">
+          <frame_rate>30.000000</frame_rate>
+        </technique>
+        <technique profile="FCOLLADA">
+          <start_time>0.000000</start_time>
+          <end_time>8.000000</end_time>
+        </technique>
+      </extra>
+    </visual_scene>
+  </library_visual_scenes>
+  <scene>
+    <instance_visual_scene url="#"></instance_visual_scene>
+  </scene>
+</COLLADA>
+

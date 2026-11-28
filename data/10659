@@ -1,0 +1,37 @@
+varying vec4 Position;
+
+uniform float aspect;
+uniform float circleSize;
+uniform sampler2D g_samSrcColor;
+
+void main() 
+{
+    vec2 newPos;
+    float dist;
+    vec4 Color;
+
+    newPos = vec2((Position.x  * aspect), Position.y);
+    dist = length((newPos - vec2(0.0, 0.0)));
+    Color = texture2D(g_samSrcColor, gl_TexCoord[0].xy);
+    if (dist < circleSize)
+    {
+        Color.r  = 1.0;
+        Color.g  = 0.5;
+        Color.b  = 0.5;
+        Color.a  = 0.0;
+    }
+	
+	if (circleSize > 0.0 && dist < circleSize + 0.03)
+    {
+		if (Color.r > 0.0)
+			Color.r += 0.75;
+		if (Color.g > 0.0)
+			Color.g += 0.75;
+		if (Color.b > 0.0)
+			Color.b += 0.75;
+    }
+
+    gl_FragColor = Color;
+}
+
+

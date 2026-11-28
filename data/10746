@@ -1,0 +1,153 @@
+// ****************************************************************************
+// ***                      Glow Shader                                    ***
+// ***                            Shader Model 3.0                          *** 
+// ***                                Kevin Geisler                         ***
+// ****************************************************************************
+
+
+
+// ****************************************************************************
+//                              Standard Parameters
+// ****************************************************************************
+
+
+float4x4 mWorld;
+float3 mCameraPosition;
+
+float4 mHighlightColor;
+float mAlphaOverride = 1;
+
+float4x4 mWorldViewProj;
+
+bool mSkinned = false;
+
+
+// ****************************************************************************
+//                             Skinning Parameters
+// ****************************************************************************
+#define MaxBones 75								// Max bones shader can support
+float4x3 mJointTransform[MaxBones];				// Bone matrices
+
+// ****************************************************************************
+//                          Shader Input/Output Structs
+// ****************************************************************************
+struct VertexShaderOutput
+{
+    float4 Position					: POSITION0;
+    float2 TexCoords				: TEXCOORD0;
+    float4 WorldPosition			: TEXCOORD3;
+    float3x3 TangentToWorld			: TEXCOORD5; // Takes up Texcoord 6,7 as well
+};
+
+struct PixelShaderInput
+{
+    float2 TexCoords				: TEXCOORD0;
+    float4 WorldPosition			: TEXCOORD3;
+    float3x3 TangentToWorld			: TEXCOORD5; // Takes up Texcoord 6,7 as well
+};
+// ****************************************************************************
+//                                 VERTEX SHADER
+// ****************************************************************************
+VertexShaderOutput BasicVS(
+   float4 Position            : POSITION,
+   float3 Normal              : NORMAL,
+   float4 Binormal            : TEXCOORD2,
+   float3 Tangent             : TEXCOORD1,
+   float2 TexCoord            : TEXCOORD0,
+   float4 BoneIndices         : BLENDINDICES0,
+   float4 BoneWeights         : BLENDWEIGHT0,
+   float4 Color				  : COLOR0,
+   float Weight				  : TEXCOORD3
+   )
+{
+    VertexShaderOutput output;
+	// *************************************************************************
+	//                              Non-skinned Objects
+	// *************************************************************************
+	// Calculate mWorld normal, mWorld position, and object position
+
+	output.WorldPosition =  mul(Position, mWorld);
+	output.Position = mul(float4(Position.xyz, 1.0), mWorldViewProj);
+
+	// Build tangent space to mWorld space matrix
+	output.TangentToWorld[0] = normalize(mul(float4(Tangent,0), mWorld).rgb);
+	output.TangentToWorld[2] = normalize(mul(float4(Normal,0), mWorld).rgb);
+	output.TangentToWorld[1] = cross(output.TangentToWorld[0], output.TangentToWorld[2]);
+	
+	// For glow, let's flip the normal.
+	output.TangentToWorld[2] = -output.TangentToWorld[2];
+
+	// Texture coordinates get interpolated for pixel shader
+	output.TexCoords = TexCoord;
+
+	if (mSkinned)
+	{
+		float4 MeshPos = float4(Position.xyz, 1.0);
+		int verCol = int(Color.r * 255.9);
+		float4x3 matTran = mJointTransform[verCol-1] * Binormal.x;
+		
+		verCol = int(Color.g * 255.9);
+		if(verCol != 0)
+			matTran += mJointTransform[verCol - 1] * Binormal.y;
+
+		verCol = int(Color.b * 255.9);
+		if(verCol != 0)
+			matTran += mJointTransform[verCol - 1] * Binormal.z;
+			
+		verCol = int(Color.a * 255.9);
+		if(verCol != 0)
+			matTran += mJointTransform[verCol - 1] * Weight;
+
+		// Apply final transformation.
+		MeshPos.xyz = mul(MeshPos, matTran);
+		output.WorldPosition =  mul(MeshPos, mWorld);
+		output.WorldPosition.a = 1;
+		output.Position = mul(MeshPos, mWorldViewProj);
+		output.TangentToWorld[0] = normalize(mul(float4(mul(float4(Tangent,0), matTran), 0), mWorld)).rgb;
+		output.TangentToWorld[2] = -normalize(mul(float4(mul(float4(Normal,0), matTran), 0), mWorld)).rgb;
+		output.TangentToWorld[1] = cross(output.TangentToWorld[0], output.TangentToWorld[2]);
+	}
+	
+   return output;
+}
+
+// ****************************************************************************
+//                                 PIXEL SHADER
+// ****************************************************************************
+float4 IxionPS(PixelShaderInput input) : COLOR
+{
+	float3 N = input.TangentToWorld[2];
+	N = normalize(N);
+
+	float3 V = normalize(mCameraPosition - input.WorldPosition.xyz);
+
+	float4 diffuseColor = float4(0,0,0,1);
+	diffuseColor = saturate(diffuseColor);
+	diffuseColor.rgb += mHighlightColor.rgb;
+	diffuseColor.rgb *= pow((1.0 - saturate(dot(-N,V))) * 0.5, 2) * 16;
+	diffuseColor.rgb *= mAlphaOverride;
+
+	return diffuseColor;
+}
+
+technique IxionShader
+{	
+	pass P0
+	{
+		// Sampler states
+		MagFilter[0] = LINEAR;
+		MinFilter[0] = LINEAR;
+		MipFilter[0] = LINEAR;
+		AddressU[0] = WRAP;
+		AddressV[0] = WRAP;
+		MagFilter[1] = LINEAR;
+		MinFilter[1] = LINEAR;
+		MipFilter[1] = LINEAR;
+		AddressU[1] = WRAP;
+		AddressV[1] = WRAP;
+		
+		//Pixel Shader States
+		VertexShader = compile vs_2_0 BasicVS();
+		PixelShader = compile ps_2_0 IxionPS();
+	}
+}

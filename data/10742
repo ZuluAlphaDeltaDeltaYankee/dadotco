@@ -1,0 +1,126 @@
+// ****************************************************************************
+// ***                      Particle Shader                                 ***
+// ***                            Shader Model 2.0                          *** 
+// ***                                Kevin Geisler                         ***
+// ****************************************************************************
+
+// ****************************************************************************
+//                              Standard Parameters
+// ****************************************************************************
+
+float4x4 mWorldViewProj;
+bool additive = false;
+
+// ****************************************************************************
+//                               Texture Samplers
+// ****************************************************************************
+texture diffuseTexture  <
+    string ResourceName = "default_color.dds";
+    string UIName =  "Diffuse Texture";
+    string ResourceType = "2D";
+>;
+
+sampler2D diffuseSampler = sampler_state {
+    Texture = <gColorTexture>;
+#if DIRECT3D_VERSION >= 0xa00
+    Filter = MIN_MAG_MIP_LINEAR;
+#else /* DIRECT3D_VERSION < 0xa00 */
+    MinFilter = Linear;
+    MipFilter = Linear;
+    MagFilter = Linear;
+#endif /* DIRECT3D_VERSION */
+    AddressU = Wrap;
+    AddressV = Wrap;
+};  
+
+
+// ****************************************************************************
+//                          Shader Input/Output Structs
+// ****************************************************************************
+struct VertexShaderOutput
+{
+   float4 Position            : POSITION0;
+   float2 TexCoords           : TEXCOORD0;
+   float4 Color                : COLOR;
+};
+
+struct PixelShaderInput
+{
+   float2 TexCoords           : TEXCOORD0;
+   float4 Color                : COLOR;
+};
+
+
+// ****************************************************************************
+//                                 VERTEX SHADER
+// ****************************************************************************
+VertexShaderOutput BasicVS(
+   float4 Position            : POSITION,
+   float3 Normal              : NORMAL,
+   float2 TexCoord            : TEXCOORD0,
+   float4 Color                : COLOR
+   )
+{
+   VertexShaderOutput output;
+  
+   // Texture coordinates get interpolated for pixel shader
+   output.TexCoords.x = TexCoord.x; 
+   output.TexCoords.y = TexCoord.y; 
+
+   output.Position = mul(float4(Position.x,Position.y,Position.z,1.0), mWorldViewProj);
+   output.Color = Color;
+
+   // Returns the structure we initialized, to be sent to pixel shader
+   return output;
+}
+
+
+// ****************************************************************************
+//                                 PIXEL SHADER
+// ****************************************************************************
+float4 MyShader(PixelShaderInput input) : COLOR
+{
+   // *************************************************************************
+   //                    Set the diffuse and specular colors
+   // *************************************************************************
+   float4 diffuseColor = tex2D(diffuseSampler, input.TexCoords);
+
+   // Create the default color base as ambient + directional light.
+   float4 color = diffuseColor * input.Color;
+   
+   if (additive)
+   {
+      color.rgb *= color.a;
+   }
+
+   return color;     
+}
+
+technique IxionShader
+{
+   pass P0
+   {
+      // Sampler states
+      MagFilter[0] = LINEAR;
+      MinFilter[0] = LINEAR;
+      MipFilter[0] = LINEAR;
+      AddressU[0] = WRAP;
+      AddressV[0] = WRAP;
+      MagFilter[1] = LINEAR;
+      MinFilter[1] = LINEAR;
+      MipFilter[1] = LINEAR;
+      AddressU[1] = WRAP;
+      AddressV[1] = WRAP;
+
+      // Texture states
+      Texture[0] = <diffuseTexture>;
+      Texture[1] = <NormalMap>;
+      Texture[2] = <SpecularMap>;
+
+      AlphaBlendEnable = TRUE;
+
+      //Pixel Shader States
+      VertexShader = compile vs_2_0 BasicVS();     
+      PixelShader = compile ps_2_0 MyShader();
+   }
+}

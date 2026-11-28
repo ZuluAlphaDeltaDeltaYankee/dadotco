@@ -1,0 +1,69 @@
+sampler2D g_samSrcColor;
+
+
+float aspect;
+float circleSize;
+
+struct VertexShaderOutput
+{
+   float4 Position            : POSITION0;
+   float2 TexCoords           : TEXCOORD0;
+   float4 Pos                 : TEXCOORD1;
+};
+
+struct PixelShaderInput
+{
+   float2 TexCoords           : TEXCOORD0;
+   float4 Pos            	  : TEXCOORD1;
+};
+
+VertexShaderOutput BasicVS(
+   float4 Position            : POSITION,
+   float2 TexCoords           : TEXCOORD0
+   )
+{
+   VertexShaderOutput output;
+
+   output.Position = Position;
+   output.Pos = Position;
+   output.TexCoords = TexCoords;
+  
+   return output;
+}
+
+float4 MyShader( PixelShaderInput input ) : COLOR0
+{
+    float4 Color;
+    
+    float2 newPos = float2(input.Pos.x * aspect, input.Pos.y);
+    float dist = length(newPos - float2(0,0));
+    
+    Color = tex2D( g_samSrcColor, input.TexCoords.xy); //*3;
+    if (dist < circleSize)
+    {
+		Color.a = 0.0;
+    }
+    
+    if (circleSize > 0.0 && dist < circleSize + 0.03)
+    {
+		if (Color.r > 0)
+			Color.r += 0.75;
+		if (Color.g > 0)
+			Color.g += 0.75;
+		if (Color.b > 0)
+			Color.b += 0.75;
+    }
+    
+    return Color;
+}
+
+
+technique PostProcess
+{
+    pass p1
+    {
+        VertexShader = compile ps_2_0 BasicVS();
+        PixelShader = compile ps_2_0 MyShader();
+    }
+
+}

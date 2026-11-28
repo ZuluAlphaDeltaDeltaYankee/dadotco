@@ -1,0 +1,244 @@
+varying vec4 Normal;
+varying mat3 TangentToWorld;
+varying vec3 ViewDirection;
+varying vec4 WorldPosition;
+varying vec4 ReflectionMapSamplingPos;
+varying vec4 ShadowMapSamplingPos;
+varying vec4 MVar;
+
+// ****************************************************************************
+//                             Texture Samplers
+// ****************************************************************************
+uniform sampler2D diffuseSampler;
+uniform sampler2D NormalMapSampler;
+uniform sampler2D SpecularMapSampler;
+uniform sampler2D ShadowMapSampler;
+
+// ****************************************************************************
+//                              Light Parameters
+// ****************************************************************************
+#define MAX_LIGHTS_PER_OBJECT       4
+//~ struct Light 
+//~ {
+   //~ vec4 color;
+   //~ vec4 position;
+   //~ float falloff;
+   //~ float range;
+//~ };
+uniform vec4 lightPositions0;
+uniform vec4 lightPositions1;
+uniform vec4 lightPositions2;
+uniform float lightFalloffs0;
+uniform float lightFalloffs1;
+uniform float lightFalloffs2;
+uniform float lightRanges0;
+uniform float lightRanges1;
+uniform float lightRanges2;   
+uniform vec4 lightColors0;
+uniform vec4 lightColors1;
+uniform vec4 lightColors2;                                                   
+uniform vec4 ambientLightColor;
+uniform float dtnlLight;
+uniform vec3 dtnlLightDirection;
+uniform vec3 dtnlLightColor;
+uniform vec3 cameraPosition;
+
+// ****************************************************************************
+//                              Shadowmap Defines
+// ****************************************************************************
+#define SAMPLES_COUNT               4
+#define INV_SAMPLES_COUNT           (1.0 / float(SAMPLES_COUNT))
+
+// ****************************************************************************
+//                              Material Parameters
+// ****************************************************************************
+uniform bool diffuseTexEnabled;                  // Use texture for color?
+uniform bool specularTexEnabled;                // Use texture for specular?
+uniform bool normalTexEnabled;                  // Use texture for normals?
+uniform float specularPower;                            // Exponent for specular calc
+uniform float specularIntensity;                        // Intensity for specular color
+uniform bool isHighlighted;
+uniform vec3 highlightColor;
+uniform float alphaOverride;
+uniform bool isReflective;
+
+// ****************************************************************************
+//                  Calculates phong shading for a single light
+// ****************************************************************************
+vec4 CalculateSingleLight(in vec4 lightColor, in vec4 lightPosition, in float lightFalloff, 
+   in float lightRange, in vec4 worldPosition, in vec3 worldNormal, in vec4 diffuseColor, 
+   in vec4 specularColor, inout float ptLight )
+{
+   vec3 lightVector = lightPosition.xyz - worldPosition.xyz;
+   float lightDist = length(lightVector);
+   vec3 directionToLight = normalize(lightVector);
+
+   // Calculate the intensity of the light with exponential falloff
+   float baseIntensity = pow(
+      clamp((lightRange - lightDist) / lightRange, 0.0 ,1.0), lightFalloff);
+
+   float diffuseIntensity = clamp(
+      max(0.0, dot(directionToLight, worldNormal)), 0.0, 1.0);
+   
+   vec4 diffuse = diffuseIntensity * lightColor * diffuseColor;
+
+   if (specularIntensity > 0.0)
+   {
+      // Calculate Phong components per-pixel
+      vec3 reflectionVector = normalize(reflect(-directionToLight, worldNormal));
+      vec3 directionToCamera = normalize(cameraPosition - worldPosition.xyz);
+         
+      vec3 reflectedLight = reflect(-directionToLight, worldNormal);
+      float rDotV = max(dot(reflectedLight, directionToCamera), 0.0);
+      vec4 specular = specularIntensity * specularColor * pow(rDotV, specularPower);
+
+      specular *= baseIntensity;
+      diffuse+= specular;
+   }
+   ptLight += baseIntensity;
+                      
+   vec4 final = baseIntensity * (diffuse);
+   
+   return final;
+}
+
+// ****************************************************************************
+//                  Shadow Lookup
+// ****************************************************************************
+float calcShadow(in vec2 texCoords, in vec2 offset, in float RealDist)
+{
+   vec4 shadTexCol = texture2D(ShadowMapSampler, texCoords + offset);
+   float extractedDistance = shadTexCol.r;
+
+  return (extractedDistance <= RealDist ? 1.0 : 0.0);
+}
+
+void main()
+{
+   // *************************************************************************
+   //                    Set the diffuse and specular colors
+   // *************************************************************************
+   vec4 diffuseColor = vec4(1.0,1.0,1.0,1.0);
+   vec4 specularColor = vec4(1.0,1.0,1.0,1.0);
+
+   if(diffuseTexEnabled)
+   { 
+      diffuseColor *= texture2D(diffuseSampler, gl_TexCoord[0].xy); 
+   }
+   
+   if(specularTexEnabled)
+   { 
+      specularColor *= texture2D(SpecularMapSampler, gl_TexCoord[0].xy);
+   }
+   
+   // *************************************************************************
+   //                     Get the normal from the normal map
+   // *************************************************************************
+   vec3 normalFromMap = TangentToWorld[2];
+   vec3 normalLookup;
+   if (normalTexEnabled)
+   {
+      normalLookup = texture2D(NormalMapSampler, gl_TexCoord[0].xy).xyz;
+      
+      normalLookup -= vec3(0.5, 0.5, 0.5);
+      normalLookup *= 2.0;
+    
+      normalFromMap = TangentToWorld * normalLookup;
+      normalFromMap = normalize(normalFromMap);
+   }
+   
+   // *************************************************************************
+   //                     Calculate the directional light
+   // *************************************************************************
+   vec3 lightVector = dtnlLightDirection; 
+   vec3 diffuseLight = max(0.0, 
+      dot(normalFromMap, -lightVector)) * dtnlLightColor * 
+         vec3(dtnlLight, dtnlLight, dtnlLight);
+
+   // Create the default color base as ambient + directional light.
+   vec4 color = ambientLightColor * diffuseColor;
+   color += vec4(diffuseLight, 1.0) * diffuseColor * vec4(0.0,0.0,0.0,1.0);
+   
+   // *************************************************************************
+   //                     Calculate the reflection
+   // *************************************************************************
+   if (isReflective)
+   {
+      vec4 reflectPos = ReflectionMapSamplingPos;
+   	
+      vec4 projectedTex = reflectPos / reflectPos.w;
+      projectedTex += vec4(1.0,1.0,1.0,1.0);
+      projectedTex *= 0.5;
+      projectedTex = clamp(projectedTex, 0.001, 0.999);
+      vec4 ReflectColor = texture2D(SpecularMapSampler, projectedTex.xy);
+      
+      color.rgb = (color.rgb * 0.9) + (ReflectColor * 0.1).rgb;
+      color.a *= ReflectColor.a * 0.25;
+   }
+   float ptLight = 0.0;
+   
+   // *************************************************************************
+   //                        Calculate the point lights
+   // *************************************************************************
+   //for(int i = 0; i < MAX_LIGHTS_PER_OBJECT; i++)
+   //{
+      color += CalculateSingleLight(lightColors0, lightPositions0, 
+         lightFalloffs0, lightRanges0, WorldPosition, normalFromMap,
+         diffuseColor, specularColor, ptLight);
+         
+      color += CalculateSingleLight(lightColors1, lightPositions1, 
+         lightFalloffs1, lightRanges1, WorldPosition, normalFromMap,
+         diffuseColor, specularColor, ptLight);
+         
+      color += CalculateSingleLight(lightColors2, lightPositions2, 
+         lightFalloffs2, lightRanges2, WorldPosition, normalFromMap,
+         diffuseColor, specularColor, ptLight);
+         
+   //}
+   
+   // *************************************************************************
+   //                   Calculate additional object highlight
+   // *************************************************************************
+   if (isHighlighted)
+   {
+      color = mix(vec4(highlightColor, 1.0), color, min(1.0, 
+         dot(normalize(cameraPosition.xyz - WorldPosition.xyz),
+         normalFromMap) * 2.0));
+      color.rgb += (highlightColor * vec3(0.2, 0.2, 0.2));
+   }
+   
+   // *************************************************************************
+   //                       Shadow Color Calculation
+   // *************************************************************************
+   vec2 tempSMPos = ShadowMapSamplingPos.xy / ShadowMapSamplingPos.w + vec2(0.5, 0.5);
+   vec2 clampedSMPos = clamp(tempSMPos.xy, vec2(0.0, 0.0), vec2(1.0, 1.0));
+   
+   if(clampedSMPos.x == tempSMPos.x && clampedSMPos.y == tempSMPos.y 
+      && ShadowMapSamplingPos.z > 0.0 && ShadowMapSamplingPos.z < MVar.z)
+   {
+      float realDistance = MVar.x / MVar.z - 0.0022;
+      float lightFactor = 1.0;
+      float shadowAmount = 0.0;
+      shadowAmount += calcShadow(tempSMPos.xy, vec2(0.5 * MVar.w), realDistance);
+      shadowAmount += calcShadow(tempSMPos.xy, vec2(-0.5 * MVar.w), realDistance);
+      shadowAmount += calcShadow(tempSMPos.xy, vec2(1.5 * MVar.w), realDistance);
+      shadowAmount += calcShadow(tempSMPos.xy, vec2(-1.5 * MVar.w), realDistance);
+      lightFactor -= shadowAmount * INV_SAMPLES_COUNT;
+      
+      // Multiply with diffuse. 0.15 a hack to smooth out shadows. real problem is with light radius or falloff
+      color.rgb *= min(1.0, 0.75 + (0.25 * lightFactor  * MVar.y) ); 
+   }
+   
+   // *************************************************************************
+   //                   Calculate Transparency
+   // *************************************************************************    
+   if (alphaOverride < 1.0)
+   {
+     color.a *= mix(0.0, 1.0, 0.5 + dot(normalFromMap, 
+        -normalize(cameraPosition.xyz - WorldPosition.xyz)));
+     color.a = max(0.0, color.a);
+     color.a *= alphaOverride;
+   }
+    
+   gl_FragColor = color;//vec4(normalize(lightPositions[0].xyz), 1.0);
+}

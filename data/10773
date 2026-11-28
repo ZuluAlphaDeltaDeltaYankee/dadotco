@@ -1,0 +1,787 @@
+#define USE_LIGHTMAP 
+#define MAX_LIGHTS_PER_OBJECT 4
+// ****************************************************************************
+// ***                      Ixion Base Shader                               ***
+// ***                            Shader Model 3.0                          *** 
+// ***                                Kevin Geisler                         ***
+// ****************************************************************************
+
+#ifndef MAX_LIGHTS_PER_OBJECT
+#define MAX_LIGHTS_PER_OBJECT 4
+#endif
+
+// SHADOW_COLOR 0.70, 0.70, 0.85
+#define SHADOW_COLOR 0.75, 0.75, 0.75
+
+// ****************************************************************************
+//                             Skinning Parameters
+// ****************************************************************************
+
+#ifdef USE_SKINNING
+#define MaxBones 75								// Max bones shader can support
+float4x3 mJointTransform[MaxBones];				// Bone matrices
+#endif
+
+#ifdef USE_INSTANCING
+#define MaxInstances 75
+float4x3 mJointTransform[MaxInstances];
+#endif
+
+// ****************************************************************************
+//                              Standard Parameters
+// ****************************************************************************
+
+struct Light 
+{
+    float4 color;
+    float4 position;
+    float4 direction;
+    float4 attenuation;
+    float4 spot; //cos(theta/2), cos(phi/2), falloff, range
+};
+
+Light lights[MAX_LIGHTS_PER_OBJECT];
+
+struct ColorInfo
+{
+	float4 mAmbientLightColor;
+	float4 mDiffuseBaseColor;
+	float3 mCameraPosition;
+	float mAlphaOverride;
+	float mSpecularPower;
+	float mSpecularIntensity;
+};
+ColorInfo cinfo;
+
+
+float4 mHighlightColor;
+
+float4 mFogColor = float4(1,1,1,1);
+float mFogStart = 0;
+float mFogEnd = 10000;
+
+struct LightInfo
+{
+	float iLightDirIni; 
+	float iLightDirNum; 
+	float iLightPointIni; 
+	float iLightPointNum; 
+	float iLightSpotIni; 
+	float iLightSpotNum; 
+};
+LightInfo lightInfo;
+
+struct Material 
+{
+	bool mDiffuseTexEnabled;
+	bool mNormalTexEnabled;
+	bool mSpecularTexEnabled;
+	bool mRimShadingEnabled;
+};
+Material material;
+
+// ****************************************************************************
+//                             Shadowmap Parameters
+// ****************************************************************************
+#define SAMPLES_COUNT               4
+#define INV_SAMPLES_COUNT           (1.0 / SAMPLES_COUNT)
+#define JITTER_RADIUS               1.5
+float4x4 mWorld;
+float4x4 mWorldViewProj;
+float4x4 mWorldViewProj2;
+float4x4 mShadowWorldViewProj2;
+float4x4 mShadowWorldViewProj3;
+float3 mSplitDistance;
+float mMaxD;
+float mMAPRES;
+
+// Sunlight Parameters
+
+struct Sunlight 
+{
+	float3 mSunPosition;
+	float3 mSunDirection;
+	float3 mSunColor;
+	float mUseSun;
+};
+Sunlight sun;
+
+
+// Reflection Parameters
+float4x4 mReflectionView;
+float4x4 mCausticMatrix;
+float4x4 mTextureMatrix;
+float2 mTextureRotate;
+float2 mTextureScale;
+float2 mTextureTranslation;
+
+bool mLightingEnabled = true;
+bool mShadowsEnabled = true;
+
+// ****************************************************************************
+//                               Texture Samplers
+// ****************************************************************************
+
+texture DiffuseMap;
+sampler2D diffuseSampler : register( s0 ) = sampler_state {
+    Texture = <DiffuseMap>;
+    MinFilter = Anisotropic;
+    MagFilter = Anisotropic;
+    MipFilter = Linear;
+	MaxAnisotropy = 8;
+    AddressU = Wrap;
+    AddressV = Wrap;
+};
+
+texture NormalMap;
+sampler2D NormalMapSampler : register( s1 ) = sampler_state {
+    Texture = <NormalMap>;
+    MinFilter = Linear;
+    MipFilter = Linear;
+    MagFilter = Linear;
+    AddressU = Wrap;
+    AddressV = Wrap;
+};
+
+texture SpecularMap;
+sampler2D SpecularMapSampler : register( s2 ) = sampler_state {
+    Texture = <SpecularMap>;
+    MinFilter = Linear;
+    MipFilter = Linear;
+    MagFilter = Linear;
+    AddressU = Wrap;
+    AddressV = Wrap;
+};
+
+texture LightMap;
+sampler2D LightMapSampler : register( s3 ) = sampler_state
+{
+    Texture = <LightMap>;
+    MinFilter = Linear;
+    MipFilter = Linear;
+    MagFilter = Linear;
+    AddressU = Wrap;
+    AddressV = Wrap;
+};
+
+texture ShadowMap;
+sampler2D ShadowMapSampler : register( s4 ) = sampler_state
+{
+    Texture = <ShadowMap>;
+    MinFilter = Linear;
+    MipFilter = Linear;
+    MagFilter = Linear;
+    AddressU = Clamp;
+    AddressV = Clamp;
+};
+
+texture ShadowMap2;
+sampler2D ShadowMapSampler2 : register( s6 ) = sampler_state
+{
+    Texture = <ShadowMap2>;
+    MinFilter = Linear;
+    MipFilter = Linear;
+    MagFilter = Linear;
+    AddressU = Clamp;
+    AddressV = Clamp;
+};
+
+texture ShadowMap3;
+sampler2D ShadowMapSampler3 : register( s7 ) = sampler_state
+{
+    Texture = <ShadowMap3>;
+    MinFilter = Linear;
+    MipFilter = Linear;
+    MagFilter = Linear;
+    AddressU = Clamp;
+    AddressV = Clamp;
+};
+
+#ifdef USE_REFLECTION
+texture ReflectionMap;
+sampler2D ReflectionMapSampler : register( s5 ) = sampler_state
+{
+    Texture = <ReflectionMap>;
+    MinFilter = Linear;
+    MipFilter = Linear;
+    MagFilter = Linear;
+    AddressU = Wrap;
+    AddressV = Wrap;
+};
+#endif
+
+#ifdef USE_CAUSTICS
+texture CausticMap;
+sampler2D CausticMapSampler : register( s5 ) = sampler_state
+{
+    Texture = <CausticMap>;
+    MinFilter = Linear;
+    MipFilter = Linear;
+    MagFilter = Linear;
+    AddressU = Wrap;
+    AddressV = Wrap;
+};
+#endif
+
+
+// ****************************************************************************
+//                          Shader Input/Output Structs
+// ****************************************************************************
+struct VertexShaderOutput
+{
+    float4 Position					: POSITION0;
+    float2 TexCoords				: TEXCOORD0;
+    float4 ShadowMapSamplingPos		: TEXCOORD1;
+    float4 MVar        				: TEXCOORD2;
+    float4 WorldPosition			: TEXCOORD3;
+    float4 WorldNormal				: TEXCOORD4;
+    float4 ShadowMapSamplingPos2	: TEXCOORD5;
+    float4 ShadowMapSamplingPos3    : TEXCOORD6;
+#ifdef USE_REFLECTION
+	float4 ReflectionMapSamplingPos : TEXCOORD7;
+#endif
+#ifdef USE_CAUSTICS
+	float2 CausticTexCoords			: TEXCOORD7;
+#endif
+#ifdef USE_LIGHTMAP
+	float2 TexCoords2			    : TEXCOORD7;
+#endif
+};
+
+struct PixelShaderInput
+{
+    float4 ScreenPosition			: VPOS;
+    float2 TexCoords				: TEXCOORD0;
+    float4 SMPos					: TEXCOORD1;
+    float4 MVar						: TEXCOORD2;
+    float4 WorldPosition			: TEXCOORD3;
+    float4 WorldNormal				: TEXCOORD4;
+    float4 SMPos2					: TEXCOORD5;
+    float4 SMPos3        			: TEXCOORD6;
+#ifdef USE_REFLECTION
+	float4 ReflectionMapSamplingPos : TEXCOORD7;
+#endif
+#ifdef USE_CAUSTICS
+	float2 CausticTexCoords			: TEXCOORD7;
+#endif
+#ifdef USE_LIGHTMAP
+	float2 TexCoords2			    : TEXCOORD7;
+#endif
+};
+
+// ****************************************************************************
+//                                 VERTEX SHADER
+// ****************************************************************************
+VertexShaderOutput BasicVS(
+   float4 Position            : POSITION,
+   float3 Normal              : NORMAL,
+#ifdef USE_SKINNING
+#ifdef USE_DX11
+   float4 Binormal            : BINORMAL,
+   float3 Tangent             : TANGENT,
+   float Weight               : TEXCOORD1,
+#else
+   float4 Binormal            : TEXCOORD2,
+   float3 Tangent             : TEXCOORD1,
+   float Weight               : TEXCOORD3,
+#endif
+#endif
+#ifdef USE_INSTANCING
+#ifdef USE_DX11
+   float4 Binormal            : BINORMAL,
+   float3 Tangent             : TANGENT,
+#else
+   float4 Binormal            : TEXCOORD2,
+   float3 Tangent             : TEXCOORD1,
+#endif
+#endif
+#ifdef USE_LIGHTMAP
+   float2 TexCoord2           : TEXCOORD1,
+#endif
+   float2 TexCoord            : TEXCOORD0,
+   float4 BoneIndices         : BLENDINDICES0,
+   float4 BoneWeights         : BLENDWEIGHT0,
+   float4 Color               : COLOR0
+   )
+{
+    VertexShaderOutput output;
+	// *************************************************************************
+	//                              Non-skinned Objects
+	// *************************************************************************
+	// Calculate mWorld normal, mWorld position, and object position
+
+	output.WorldNormal.w = 1.0;
+	float4 MeshPos = float4(Position.xyz, 1.0);
+
+#ifndef USE_SKINNING
+
+#ifdef USE_INSTANCING
+	int index = Tangent.x; //int(Color.a * 255.9); //Tangent.x;
+	float4x3 t = mJointTransform[index];
+	float4x4 transform;
+	
+	transform._m00_m01_m02 = t._m00_m01_m02;
+	transform._m10_m11_m12 = t._m10_m11_m12;
+	transform._m20_m21_m22 = t._m20_m21_m22;
+	transform._m30_m31_m32 = t._m30_m31_m32;
+	transform._m03_m13_m23_m33 = float4(0,0,0,1);
+	
+    float4x4 WVP = mul(transform, mWorldViewProj);
+    output.Position = mul(MeshPos, WVP);
+    output.WorldPosition = mul(MeshPos, transform);
+	output.WorldNormal.xyz = normalize(mul(float4(Normal,0), transform).rgb);
+	
+	MeshPos = mul(MeshPos, transform);
+#else
+	
+	output.Position = mul(MeshPos, mWorldViewProj);
+	output.WorldPosition =  mul(Position, mWorld);
+
+	// Build tangent space to mWorld space matrix
+	output.WorldNormal.xyz = normalize(mul(float4(Normal,0), mWorld).rgb);
+#endif
+
+#else	
+	int verCol = int(Color.r * 255.9);
+	float4x3 matTran = mJointTransform[verCol-1] * Binormal.x;
+	
+	verCol = int(Color.g * 255.9);
+	if(verCol != 0)
+		matTran += mJointTransform[verCol - 1] * Binormal.y;
+
+	verCol = int(Color.b * 255.9);
+	if(verCol != 0)
+		matTran += mJointTransform[verCol - 1] * Binormal.z;
+		
+	verCol = int(Color.a * 255.9);
+	if(verCol != 0)
+		matTran += mJointTransform[verCol - 1] * Weight;
+
+	// Apply final transformation.
+	MeshPos.xyz = mul(MeshPos, matTran);
+	output.Position = mul(MeshPos, mWorldViewProj);
+	output.WorldPosition =  mul(MeshPos, mWorld);
+	output.WorldNormal.xyz = normalize(mul(float4(mul(float4(Normal,0), matTran), 0), mWorld)).rgb;
+#endif
+
+	// Texture coordinates get interpolated for pixel shader
+	output.TexCoords = (float2(
+		TexCoord.x*mTextureRotate.x - TexCoord.y*mTextureRotate.y,
+		TexCoord.x*mTextureRotate.y + TexCoord.y*mTextureRotate.x) + mTextureTranslation) * mTextureScale;
+		
+#ifdef USE_LIGHTMAP
+	output.TexCoords2 = TexCoord2;
+#endif
+   
+#ifdef USE_REFLECTION
+	// Get the matrices for reflection projection
+	//output.ReflectionMapSamplingPos = mul(Position, mReflectionView);
+	
+	float4 pos = mul(Position, mReflectionView);	
+	output.ReflectionMapSamplingPos.x = 0.5 * (pos.w + pos.x);
+	output.ReflectionMapSamplingPos.y = 0.5 * (pos.w - pos.y);
+	output.ReflectionMapSamplingPos.z = pos.w;
+	output.ReflectionMapSamplingPos.w = 1.0;
+#endif
+
+#ifdef USE_CAUSTICS
+	output.CausticTexCoords = (mul(output.Position, mCausticMatrix) * 0.1) + 0.5f; // ? und korrektur der position des projizierten bildes
+	output.CausticTexCoords = mul(float4(output.CausticTexCoords.x, output.CausticTexCoords.y, 0, 1), mWorld).xy;
+#endif
+
+   // *************************************************************************
+   //                           Shadow Calculation
+   // *************************************************************************
+   
+	float4 SMPos = mul(MeshPos, mWorldViewProj2);
+	SMPos.xy = float2(SMPos.x, -SMPos.y) * 0.5;
+	output.ShadowMapSamplingPos = SMPos;
+	float3 LightDir = normalize(sun.mSunPosition - output.WorldPosition.xyz);
+	output.MVar = float4(output.Position.z, saturate(dot(output.WorldNormal.xyz, LightDir)), mMAPRES, mMaxD);
+
+	SMPos = mul(MeshPos, mShadowWorldViewProj2);
+	SMPos.xy = float2(SMPos.x, -SMPos.y) * 0.5;
+	output.ShadowMapSamplingPos2 = SMPos;
+
+	SMPos = mul(MeshPos, mShadowWorldViewProj3);
+	SMPos.xy = float2(SMPos.x, -SMPos.y) * 0.5;
+	output.ShadowMapSamplingPos3 = SMPos;
+  
+	return output;
+}
+
+// ****************************************************************************
+//                  Calculates phong shading for a single light
+// ****************************************************************************
+float3 CalculateSingleLight(int i, float4 worldPosition, float3 worldNormal, float3 directionToCamera,
+                            float3 diffuseColor, float3 specularColor)
+{
+	float3 lightVector = lights[i].position.xyz - worldPosition.xyz;
+	float lightDist = length(lightVector);
+	float3 directionToLight = normalize(lightVector);
+	
+	// Calculate the intensity of the light with exponential falloff
+	float baseIntensity = pow(saturate((lights[i].spot.w - lightDist) / lights[i].spot.w), lights[i].spot.z);
+	float diffuseIntensity = saturate(dot(directionToLight, worldNormal));
+	
+	float fAttenSpot = 1.f/(lights[i].attenuation.x +
+			lights[i].attenuation.y*lightDist +
+			lights[i].attenuation.z*lightDist*lightDist);
+
+	float d2 = sqrt(diffuseIntensity);
+	float ramp = ((1.0 - d2) * 0.5) + (d2);
+	
+	float3 diffuse = ramp * lights[i].color.rgb * diffuseColor * fAttenSpot;
+
+	[branch]
+	if (cinfo.mSpecularIntensity > 0)
+	{
+		float3 H = normalize(directionToLight + directionToCamera);   //half vector
+		float rDotV = max(0, dot(H, worldNormal));
+		float3 specular = cinfo.mSpecularIntensity * specularColor * pow(rDotV, cinfo.mSpecularPower);
+		specular *= baseIntensity;
+		diffuse+= specular;
+	}
+
+	return baseIntensity * diffuse;
+}
+
+float3 CalculateSingleSpotlight(int i, float4 worldPosition, float3 worldNormal, float3 directionToCamera,
+                            float3 diffuseColor, float3 specularColor)
+{
+    float3 L = normalize(lights[i].position.xyz - worldPosition.xyz);
+  
+	float3 Color = 0;
+	float3 ColorSpec = 0;
+	float NdotL = dot(worldNormal, L);
+	float fAttenSpot = 1.f;
+	
+	if(NdotL >= 0.f)
+	{
+		//compute diffuse color
+		Color += NdotL * lights[i].color.rgb * diffuseColor;
+		
+		//add specular component
+		if(cinfo.mSpecularIntensity > 0)
+		{
+			float3 V = directionToCamera;
+			float3 H = normalize(L + V);
+			//half vector
+			ColorSpec = cinfo.mSpecularIntensity * specularColor * pow(max(0, dot(H, worldNormal)), cinfo.mSpecularPower);
+		}
+
+		float LD = length(lights[i].position.xyz - worldPosition.xyz);
+		if(LD > lights[i].spot.w)
+		{
+			fAttenSpot = 0.f;
+		}
+
+		else
+		{
+			fAttenSpot *= 1.f/(lights[i].attenuation.x +
+			lights[i].attenuation.y*LD +
+			lights[i].attenuation.z*LD*LD);
+		}
+		
+		//spot cone computation
+		float3 L2 = -lights[i].direction.xyz;
+		float rho = dot(L, L2);
+		fAttenSpot *= pow(saturate((rho - lights[i].spot.y)/(lights[i].spot.x - lights[i].spot.y)), lights[i].spot.z);
+		Color *= fAttenSpot;
+		ColorSpec *= fAttenSpot;
+	}
+	
+	Color += ColorSpec;
+   
+   return Color;
+}
+
+
+float3 CalculateDirectionalLight(int i, float4 worldPosition, float3 worldNormal, float3 directionToCamera,
+                            float3 diffuseColor, float3 specularColor)
+{ 
+   float3 L = lights[i].direction.xyz; 
+   float3 V = directionToCamera;
+   float NdotL = dot(worldNormal, -L); 
+   float3 Color = 0; 
+   float3 ColorSpec = 0; 
+   if(NdotL > 0.f) 
+   { 
+      //compute diffuse color 
+      Color += NdotL * diffuseColor * lights[i].color.rgb; 
+ 
+      //add specular component 
+      if(cinfo.mSpecularIntensity > 0) 
+      { 
+         float3 H = normalize(L + V);   //half vector 
+         ColorSpec = cinfo.mSpecularIntensity * specularColor * pow(max(0, dot(H, worldNormal)), cinfo.mSpecularPower); 
+      } 
+   } 
+   
+   Color += ColorSpec;
+   
+   return Color; 
+} 
+
+
+void CalculatePlanarReflectionColor(inout float4 color, float4 reflectPos)
+{
+#ifdef USE_REFLECTION
+	float2 ProjectedReflectionTexCoords = saturate(reflectPos.xy / reflectPos.z);
+	float4 reflectiveColor = tex2D(ReflectionMapSampler, ProjectedReflectionTexCoords );
+
+	const float mReflectionStrength = 1.0;
+    color.rgb = (color.rgb * (1-mReflectionStrength)) + (reflectiveColor * mReflectionStrength).rgb;
+#endif
+}
+
+
+float calcShadow(float2 texCoords, float2 offset, float RealDist, sampler2D shadowSampler)
+{
+    float4 shadTexCol = tex2Dlod(shadowSampler,float4(texCoords + offset, 0.0f,0.0f));
+    float extractedDistance = shadTexCol.r;
+    return (extractedDistance <= RealDist ? 1.0 : 0.0);
+}
+
+
+// ****************************************************************************
+//                                 PIXEL SHADER
+// ****************************************************************************
+float4 IxionPS(PixelShaderInput input) : COLOR
+{
+	// *************************************************************************
+	//                    Set the diffuse and specular colors
+	// *************************************************************************
+	
+	float3 directionToCamera = cinfo.mCameraPosition - input.WorldPosition.xyz;
+	float distanceToCamera = length(directionToCamera);
+	directionToCamera = normalize(directionToCamera);
+	
+	float4 diffuseColor = cinfo.mDiffuseBaseColor;
+	
+	if(material.mDiffuseTexEnabled)
+	{
+		diffuseColor *= tex2D(diffuseSampler, input.TexCoords);
+		
+#ifdef USE_LIGHTMAP
+		diffuseColor *= tex2D(NormalMapSampler, input.TexCoords2);
+#endif
+	}
+	
+	if (!mLightingEnabled)
+	{
+		diffuseColor.a *= cinfo.mAlphaOverride;
+		return diffuseColor;
+	}
+     
+	float4 specularColor = float4(1,1,1,1);
+	if(material.mSpecularTexEnabled)
+	{
+		specularColor *= tex2D(SpecularMapSampler, input.TexCoords);
+	}
+
+	// *************************************************************************
+	//                     Get the normal from the normal map
+	// *************************************************************************
+	float3 normalFromMap = input.WorldNormal.xyz;
+	normalFromMap = normalize(normalFromMap);
+
+	// *************************************************************************
+	//                     Calculate the directional light
+	// *************************************************************************
+	
+	float4 color = cinfo.mAmbientLightColor * diffuseColor;
+	
+#ifdef USE_REFLECTION
+	CalculatePlanarReflectionColor(color, input.ReflectionMapSamplingPos);
+#endif
+   
+	// *************************************************************************
+	//                        Calculate the point lights
+	// *************************************************************************
+
+	[loop] for(int i=0; i< lightInfo.iLightDirNum; i++)
+	{
+		color.rgb += CalculateDirectionalLight(i+lightInfo.iLightDirIni, 
+		input.WorldPosition, normalFromMap, directionToCamera,
+		diffuseColor.rgb, specularColor.rgb * lights[i].color.rgb);
+	}
+
+	[loop] for(int j=0; j< lightInfo.iLightPointNum; j++)
+	{
+		color.rgb += CalculateSingleLight(j+lightInfo.iLightPointIni, 
+		input.WorldPosition, normalFromMap, directionToCamera,
+		diffuseColor.rgb, specularColor.rgb * lights[j].color.rgb);
+	}
+	
+	[loop] for(int k=0; k< lightInfo.iLightSpotNum; k++)
+	{
+		color.rgb += CalculateSingleSpotlight(k+lightInfo.iLightSpotIni, 
+		input.WorldPosition, normalFromMap, directionToCamera,
+		diffuseColor.rgb, specularColor.rgb * lights[k].color.rgb);
+	}
+	
+   // *************************************************************************
+   //                   Calculate additional object highlight
+   // *************************************************************************
+
+#ifdef USE_HIGHLIGHT
+		float3 fadeColor = lerp(color.rgb, mHighlightColor.rgb, mHighlightColor.a);
+
+		color = lerp(float4(fadeColor, 1.0f), color, saturate(
+			dot( directionToCamera, normalFromMap) * 2) );
+		color.rgb += (mHighlightColor.rgb * float3(0.2, 0.2, 0.2));
+#endif
+
+	if (material.mRimShadingEnabled == true)
+	{
+		const float Rim_Start = 0.7;
+		const float Rim_End = 1.0;
+		const float Rim_Multiplier = 0.6;
+		const float3 Rim_Color = float3(1,0.9,0.9);
+		
+		float rim = smoothstep(Rim_Start , Rim_End , 1- dot(normalFromMap, directionToCamera));
+		rim *= smoothstep(Rim_Start, Rim_End, 1- dot(normalFromMap,float3(0,-1,0)));
+		color.rgb += rim * Rim_Multiplier * Rim_Color * (color.rgb * 0.5 + float3(0.5, 0.5, 0.5));
+	}
+	
+#ifdef USE_OCTODAD
+	float3 octoHighlight = tex2D(LightMapSampler, input.TexCoords).xyz;
+	float3 highlightColor = lerp( float3(1,1,1), float3(0.1,0.1,0.1), saturate(
+		dot( directionToCamera, normalFromMap) ) );
+	color.rgb += octoHighlight * highlightColor;
+#endif
+	
+	// *************************************************************************
+	//                       Shadow Color Calculation
+	// *************************************************************************
+	float lightFactor = 1.0;
+	
+	if (mShadowsEnabled)
+	{
+		const float2 SMOffsets[16] = {
+		float2(0.5, 0.5),  float2(-0.5, -0.5), float2(1.5, 1.5),   float2(-1.5, -1.5),
+		float2(-2.0, 0.0), float2(0.0, -2.0),  float2(-2.0, -2.0), float2(2.0, 2.0),  
+		float2(3.0, 0.0),  float2(0.0, 3.0),   float2(3.0, -3.0),  float2(-3.0, 3.0),  
+		float2(-4.0, 0.0), float2(0.0, -4.0),  float2(-4.0, -4.0), float2(4.0, 4.0) };
+
+		float2 SMPos = input.SMPos.xy / input.SMPos.w + float2(0.5, 0.5);
+		float2 clampedSMPos = clamp(SMPos.xy, float2(0.001, 0.001), float2(0.99, 0.99));
+		float2 SMPos2 = input.SMPos2.xy / input.SMPos2.w + float2(0.5, 0.5);
+		float2 clampedSMPos2 = clamp(SMPos2.xy, float2(0.001, 0.001), float2(0.99, 0.99));
+		float2 SMPos3 = input.SMPos3.xy / input.SMPos3.w + float2(0.5, 0.5);
+		float2 clampedSMPos3 = clamp(SMPos3.xy, float2(0.001, 0.001), float2(0.99, 0.99));
+
+		float Distance = input.MVar[0];
+
+		// use more bias if the angle difference between the light direction and the normal is close to 90 degrees (shadow acne)
+		// self shadowing on animated characters looks better without it though.
+#ifndef USE_SKINNING
+		float bias = 0.03 * min(0.01 + 1.0 - abs(dot(normalFromMap, float3(0,1,0))), 1.0);
+#else
+		float bias = 0.0003;
+#endif		
+		
+		if(Distance < mSplitDistance.x && clampedSMPos.x == SMPos.x && clampedSMPos.y == SMPos.y 
+			&& input.SMPos.z > 0.0)// && input.SMPos.z < input.MVar[3])
+		{
+			float realDistance = (input.SMPos.z / input.MVar[3]) - bias;
+			float shadowAmount = 0.0;
+			for (int i = 0; i < SAMPLES_COUNT; ++i)
+			  shadowAmount += calcShadow(SMPos.xy, SMOffsets[i].xy * input.MVar[2], realDistance, ShadowMapSampler);
+			lightFactor -= shadowAmount * INV_SAMPLES_COUNT;
+			
+			//color.rgb = float3(0.0,0.0, 1.0);
+		}
+		else if(Distance < mSplitDistance.y && clampedSMPos2.x == SMPos2.x && clampedSMPos2.y == SMPos2.y
+			&& input.SMPos2.z > 0.0)// && input.SMPos2.z < input.MVar[3])
+		{
+			float realDistance = (input.SMPos2.z / input.MVar[3]) - bias;
+			//realDistance *= min(0.95 + abs(dot(normalFromMap, float3(0,1,0))), 1.0);
+			float shadowAmount = 0.0;
+			for (int i = 0; i < SAMPLES_COUNT; ++i)
+			  shadowAmount += calcShadow(SMPos2.xy, SMOffsets[i].xy * input.MVar[2], realDistance, ShadowMapSampler2);
+			lightFactor -= shadowAmount * INV_SAMPLES_COUNT;
+
+			//color.rgb = float3(1.0, 0.0, 0.0);
+		}
+		else if(Distance < mSplitDistance.z && clampedSMPos3.x == SMPos3.x && clampedSMPos3.y == SMPos3.y
+			&& input.SMPos3.z > 0.0)// && input.SMPos3.z < input.MVar[3])
+		{
+			float realDistance = (input.SMPos3.z / input.MVar[3]) - bias;
+			float shadowAmount = 0.0;
+			//for (int i = 0; i < SAMPLES_COUNT; ++i)
+			  shadowAmount += calcShadow(SMPos3.xy, float2(0.0, 0.0), realDistance, ShadowMapSampler3);
+			lightFactor -= shadowAmount;// * INV_SAMPLES_COUNT;
+
+			//color.rgb = float3(0.0, 1.0, 0.0);
+		}
+	}
+	
+	// Multiply with diffuse.
+	color.rgb *= sun.mSunColor + ((float3(1.0, 1.0, 1.0) - sun.mSunColor) * lightFactor * input.MVar[1] );	
+
+#ifdef USE_OCTOTRANS
+	if (cinfo.mAlphaOverride < 1.0)
+	{
+		float alpha = color.a;
+		if (cinfo.mAlphaOverride == 0)
+		{
+			color.a -= 0.03;
+			color.a *= 1.02;
+			color.a = saturate(color.a);
+		}
+		else
+		{
+			color.a = lerp(0, 1, 0.5 + dot(normalFromMap, -directionToCamera));
+			color.a = saturate(color.a);
+			color.a += cinfo.mAlphaOverride;
+			color.a += (alpha - 0.01);
+		}
+	}
+#else
+	color.a *= cinfo.mAlphaOverride;
+#endif
+	
+#ifdef USE_CAUSTICS
+	color.rgb += tex2D( CausticMapSampler, input.CausticTexCoords ).rgb * 0.25;
+#endif
+
+   // Fog calculation
+   float d = distanceToCamera;
+   float l = saturate((d-mFogStart)/(mFogEnd-mFogStart));
+   color.rgb = lerp(color.rgb, mFogColor.rgb, l);
+   return color;
+}
+
+technique IxionShader
+{	
+	pass P0
+	{
+		// Sampler states
+		MagFilter[0] = LINEAR;
+		MinFilter[0] = LINEAR;
+		MipFilter[0] = LINEAR;
+		AddressU[0] = WRAP;
+		AddressV[0] = WRAP;
+
+		// Texture states
+		Texture[0] = <DiffuseMap>;
+		Texture[1] = <NormalMap>;
+		Texture[2] = <SpecularMap>;
+		Texture[3] = <LightMap>;
+		Texture[4] = <ShadowMap>;
+#ifdef USE_REFLECTION
+		Texture[5] = <ReflectionMap>;
+#endif
+#ifdef USE_CAUSTICS
+		Texture[5] = <CausticMap>;
+#endif
+		Texture[6] = <ShadowMap2>;
+		Texture[7] = <ShadowMap3>;
+		
+		//Pixel Shader States
+		VertexShader = compile vs_3_0 BasicVS();
+		PixelShader = compile ps_3_0 IxionPS();
+	}
+}

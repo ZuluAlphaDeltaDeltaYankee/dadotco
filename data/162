@@ -1,0 +1,9 @@
+﻿<SpriteAnimation file="Content/Billboards/SavingAnimation.dds">
+	<Sprite x = "0" y = "0" width="64" height="64" overallWidth="256" overallHeight="192" frameCount="12" frameList="12,11,10,9,8,7,6,5,4,3,2,1,1,1,1" />
+</SpriteAnimation>
+
+<!-- Tie
+<SpriteAnimation file="Content/Billboards/SavingAnimationTie.dds">
+	 <Sprite x = "0" y = "0" width="64" height="64" overallWidth="320" overallHeight="164" frameCount="5" frameList="1,1,2,2,3,3,4,4,5,5,5,5,5" /> 
+</SpriteAnimation>
+-->

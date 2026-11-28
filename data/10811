@@ -1,0 +1,320 @@
+===============================================================================
+
+Octodad: Dadliest Catch, Version 1.2.16458
+
+Major
+* Shader Mode 'Low' setting that uses hardware skinning & instancing, but no lighting, for better GPU performance.
+* Level Quality setting. Uses PlayStation Vita versions of the levels to improve CPU/PhysX performance.
+
+Minor
+* Fix an issue where tie count was improperly displayed in certain languages.
+* Minor optimizations from Vita/Xbox One port.
+
+===============================================================================
+
+Octodad: Dadliest Catch, Version 1.2.13414
+
+Major
+* Chinese language support
+* Japanese language support
+Minor
+* Add helper forces and flashing lights for Kelp jungle gym area.
+* Adjust kitchen camera in Restaurant.
+Bug fixes
+* Properly clear Shorts levels checkpoint after completion.
+* Improve location of tie in tie screen.
+* Fix story timer best time.
+* Korean proofreading changes.
+
+===============================================================================
+
+Octodad: Dadliest Catch, Version 1.2.12787
+
+Bug fixes
+* Added missing Polish translations of Shorts. 
+* Added additional blocking volumes in Hospital for stability.
+* Remove first church tie as ghost tie.
+* Fix a bug where Objects that were previously jointed respawned, 
+  they would respawn objects they were previously jointed to.
+* Fix a bug where reset objects would have incorrect rotation.
+* Fix a bug where ragdoll body may disappear.
+
+===============================================================================
+
+Octodad: Dadliest Catch, Version 1.2.12737
+
+Bug fixes
+* Fix for Medical Mess Unicode character Watermelon Objective issue (German, Polish, Korean) 
+* Fix for Russian subtitles not loading in Shorts
+
+===============================================================================
+
+Octodad: Dadliest Catch, Version 1.2.12729
+Shorts
+* Two new self-contained adventures (Dad Romance, Medical Mess).
+Major
+* Story mode timer
+* Freeplay/Shorts levels will hold a temporary checkpoint even when game is shut down.
+* Multiple mice support for co-op
+* Collected ties will show up in replayed levels as ghost ties.
+Community Translated Languages: 
+* Italian (Thanks to Enrico)
+Minor
+* Added UI graphic to show levels with no ties (Shark Naked).
+* Hint at secret level in Freeplay menu.
+* No longer track times for credit levels.
+* Workshop levels are now sorted alphabetically by title.
+* Ability to ignore desktop resolution when factoring max supported resolution. (OctodadConfig.xml option only)
+Optimizations / Bug Fixes
+* Improved skybox rendering performance
+* Reduce frame lag from objects attached to Octodad.
+* Prevent invisible objects falling through the floor upon becoming visible again.
+* Reduce complexity of character vision cone for detecting Octodad.
+* Reduce crashes that can occur when getting Octodad unstuck from geometry.
+* Reduce crashes that can occur when loading/unloading levels.
+Windows
+* Borderless window mode now fills desktop resolution.
+Mac
+* Fix crash when using Korean Language in Windowed mode.
+* Fix for custom ties rendering upside down on Octodad.
+Linux
+* Borderless option removed
+* Fullscreen is now a borderless window that takes up the whole screen (does not change desktop resolution).
+* Common resolutions provided in options even if monitor does not support them.
+* Fix for Sony DualShock 3 analog stick.
+* DualShock 3 now automatically detected and mapped.
+* Fix freeze when fullscreen losing focus but never sending gain focus event.
+* Fix freeze possibility by always forcing positive timestep.
+* Desktop keyboard events no longer blocked (Alt-Tab, Volume, etc.).
+Editor
+* Ability to move Octodad to match an animated pose.
+* Ability to concatenate character animations to Every*.X files with custom .X files.
+* Ability to have PhysicsObject use a different PhysicsObject to glow when within grabbing range.
+* Ability to toggle button status for PhysicsObjects.
+* Ability to clone velocity between two objects.
+* Textures will refresh in editor when reloaded from File Open dialog.
+* Ability to enable physics on ParticleObjects.
+
+===============================================================================
+
+Octodad: Dadliest Catch, Version 1.0.10811 (Hotfix for 1.0.10738 issues)
+
+Change List 
+* Some mouse events no longer disabled if trackpad present. 
+* Right click no longer mistakenly grabs in some configurations.
+
+===============================================================================
+
+Octodad: Dadliest Catch, Version 1.0.10738
+
+Change List 
+* Auto save backup loading if save file gets corrupted/deleted. 
+* Mac: Apple Magic Trackpad Support (tap to click grabbing if Auto Mode Switch is off [i.e. three finger tap to switch modes]) 
+* Achievements list in Extras Menu.
+
+===============================================================================
+
+Octodad: Dadliest Catch, April 1 Content Update
+
+Languages: 
+* Polish Language update
+
+===============================================================================
+
+Octodad: Dadliest Catch, Version 1.0.10512
+
+Change List 
+* 5.1 and 7.1 Audio options. 
+* Loading Bar. 
+* Other minor level bug fixes. 
+* Workshop: On Input Trigger Event expanded to allow specific keyboard and mouse options. 
+* Previous Linux Hotfix: Fix for possible crash while loading Sea Legs.
+
+===============================================================================
+
+Octodad: Dadliest Catch, March 21 Content Update
+
+Languages: 
+* French 
+* German
+
+===============================================================================
+
+Octodad: Dadliest Catch, Version 1.0.10393
+
+Change List 
+* Fixed object spawning invisibility issue. 
+* Fixed Gervason's Grocery achievements. 
+* Other minor level bug/achievement fixes.
+
+===============================================================================
+
+Octodad: Dadliest Catch, Version 1.0.10377
+
+Sea Legs 
+* Added intro cutscene 
+* Replaced initial stealth segment with new objective 
+* Added new objectives while on deck of the boat 
+* Replaced end encounter challenge 
+* Additional voiceovers
+
+Silent but Dadly 
+* Replaced gift shop room stealth segment with new objective 
+* Added more solutions to stealth segment in entrance area 
+* Added new, guided objective to replace final stealth portion of the level (previous path still exists) 
+* Changed tie location to account for changed objective 
+* Additional voiceovers
+
+Hot Concessions 
+* Added cutscene for respawning in rafters 
+* Reduced likelihood of glitches when in rafters 
+* Improved camera placement 
+* Replaced instant loss hit within final challenge to be force + suspicion
+
+Other Levels: 
+* Wedding Bells - Added additional checkpoint after leaving reception room 
+* Gervason’s Grocery - Changed Soda City layout, added new cameras to freezer section, added additional animaton for Chef 
+* Shark Naked - Added loss animation, changed music, additional rumble 
+* Improved performance for World of Kelp, Aquatic Fun Center, Silent but Dadly, Hot Concessions 
+* Various other level design bug fixes
+
+Other: 
+* Ability to toggle audio output between mono, stereo, 5.1 surround, 7.1 surround 
+* Reduce access to save file, create additional backups to saves. 
+* Resize fullscreen resolution down if desktop resolution is smaller than 1280x720 (or game resolution) 
+* Tutorial notifications now change instantly based on dominant device 
+* Linux uses CLOCK_MONOTONIC_RAW now instead of CLOCK_MONOTONIC.
+
+Editor 
+* Fixed an issue with fog settings affecting multiple tabbed levels 
+* Fixed an issue where attributes would not properly show up when creating an object 
+* Added link to wiki in Help menu 
+* Log when end level event occurs
+
+===============================================================================
+
+Octodad: Dadliest Catch, March 4 Content Update
+
+Community Translated Languages: 
+* Hungarian (Thanks to [CooL] The Reaper) 
+* Korean (Thanks to J.T OH Inc./??? [Team.SM]) 
+* Romanian (Thanks to Birsan Cosmin Mihai)
+
+===============================================================================
+
+Octodad: Dadliest Catch, Version 1.0.9874
+
+Linux: 
+* Fix for SDL mouse controls inverting when invisible cursor got near the edge of the screen and got reset to center (especially noticeable at small resolutions and/or high mouse sensitivity and kind of screwed up otherwise). (Thanks to [Fin] Gamoobro for reporting). 
+* Mouse cursor now clipped to the window when the cursor is hidden in play mode (no more cursor escaping in windowed mode). 
+* Fix for sound sometimes muting if the cursor leaves the window or in fullscreen mode. 
+* gettimeofday() replaced with clock_gettime(CLOCK_MONOTONIC) to have more accurate delta time and prevent possible freezes if another application changes the system time while the game is running.
+
+===============================================================================
+
+Octodad: Dadliest Catch, Version 1.0.9873
+
+Major: 
+* Fix for possible co-op freeze when certain gamepad devices are connected.
+
+Previous Hotfixes (2/15/2014): 
+* Fix for game crashing at launch on some older Macs (8600M graphics card). 
+* Fix for mistranslation of Russian "Physics Threads" in settings menu.
+
+===============================================================================
+
+Octodad: Dadliest Catch, Version 1.0.9791
+
+Major: 
+* Reduced default physics threads again from 3 to 2 on Mac/Windows based on lag spike feedback. You can now change physics threads in the Game Settings. If you still have lag spikes at 2 try lowering to 1. 
+* Amount of rain on boat reduced to improve performance (you can still turn it off completely by lowering Physics Detail in Game Settings. Yeah, I know that doesn't make a lot of sense, but it's really the only detail setting supported in editor to hide meshes currently.)
+Minor: 
+* End credits people are set to ignore Octodad and disappear after 20 seconds to fix bug where Octodad could not leave the theater. 
+* Fixed an issue where arms would not trigger triggers when grabbing an object. 
+* Respawning jointed physics objects more stable.
+Linux: 
+* STEAM OVERLAY WORKS. 
+* Open Source AMD/ATI driver now supported, but shadows do not work right and it is very slow so fglrx still recommended for playable performance on all but the best desktop cards. 
+* Borderless now supports alt-tabbing, but Unity and Gnome menu bars will try and be on top (thanks window manager). Please use fullscreen at desktop resolution if this is undesired. 
+* Fixed bug where using 360 controller with DS4 controller in co-op would assign 360 mapping to DS4 permanently. 
+* Some graphics performance increases.
+Mac: 
+* Graphics performance increase for non HD4000 cards (HD4000 shader driver bug workaround was slowing down other cards). If you have an HD3000 please let us know if it is more playable now. 
+* OpenGL multithreading enabled which may improve performance on some CPUs. 
+* Needless glFlush() removed to improve graphics performance.
+Windows: 
+* Poor Shader Quality now has transparency. (Poor Shader Quality not recommended unless the other shader mode doesn't work, or you have a very fast CPU and a terrible graphics card. It can be much slower than High Quality because it doesn't use hardware skinning or instancing.) 
+* Other fixes for Poor Shader Quality animation/skinning bugs.
+Workshop: 
+* Custom FMOD sound banks now can load from zip file.
+
+===============================================================================
+
+Octodad: Dadliest Catch, Version 1.0.9738
+
+Major: 
+* You can unsubscribe and remove Workshop levels from the Workshop menu now. 
+* Disabling cloud and syncing in Steam will now properly disable it in the game. 
+* Two second safety delay added on level load before suspicion starts hurting you (Infinte death loop prevention). 
+* Reduced physics threads (3 on Mac/Windows and 1 on Linux) that may have been causing performance slowdown and random freezes. If more or less threads are desired they can be edited in OctodadConfig.xml but the max is 10.
+Mac: 
+* Fixed bug where starting to use a mouse after starting the game playing with "no-switch" multitouch caused mouse to also be in no-switch mode (moving left leg would also grab objects). 
+* Screensaver disabled while playing the game. (Using controller wouldn't prevent screen saver from showing up.)
+Linux: 
+* Desktop resolution properly reset when exiting the game now from fullscreen. 
+* Fixed Borderless mode freezing because it hadn't grabbed input. 
+* Windowed mode no longer starts centered (would sometimes be centered between multiple monitors).
+
+===============================================================================
+
+Octodad: Dadliest Catch, Version 1.0.9701
+
+Major: 
+* 'Everybody Loves Joe' achievement is now achievable. 
+* Rising Tide tie no longer unhinges the crane from the boat. 
+* Prevent the ability to skip the cafeteria run. 
+* Fixed Stacy's movement behavior in dark. 
+* Failsafe added for jumping to the front of the boat without smashing boxes. 
+* Rain turns off on boat while "Low Detail" is enabled in Settings->Gameplay. 
+* Fixed an issue where unassigned co-op arm would not drop grabbed object. 
+* Gamepads with less than four buttons are now ignored (laptop accelerometers causing menu to constantly scroll up). 
+* Ability to disable gamepad input.
+Minor: 
+* Reduced physics objects in boat, world of kelp, and cafeteria to improve performance. 
+* Rafters no longer randomize, falling rafters are marked. 
+* Chop blocker camera is fixed. 
+* Chef pauses for longer after a checkpoint load in the run. 
+* Grass contrast now visible. 
+* Removed grocery poster collision. 
+* Caiman claw game easier to get inside. 
+* Improved 'Trick Shot-Gun Wedding' achievement. 
+* Big Picture Mode no longer forces fullscreen.
+Mac: 
+* Subscribing to Workshop levels while using the in-game overlay will prompt a download so they show up in the Workshop menu without restarting the game.
+Linux: 
+* Fix an issue where case sensitivy prevented workshop levels from loading. 
+* D-pad now works for 360 and PS4 controllers. 
+* 360 controller automatically maps controls correctly. 
+* Windowed mode now starts centered instead of in a corner. 
+* Borderless Window option. 
+* Setting custom window sizes in OctodadConfig.xml will not be overwritten by closest supported monitor resolution (except when in fullscreen).
+Workshop: 
+* Ability to package level to test locally without submitting to Steam.
+
+===============================================================================
+
+Octodad: Dadliest Catch, Version 1.0.9641
+
+Windows:
+* Expanded-character set (Cyrillic) usernames will now correctly save, load checkpoints, and sync to cloud. 
+* Subscribing to Workshop levels while using the in-game overlay will prompt a download so they show up in the Workshop menu without restarting the game. 
+* Always set default gravity in production levels to prevent possible Workshop levels affecting the normal game's gravity. 
+* Better checking to reduce accidentally skipping cutscenes when still pressing grab.
+Mac (Version 1.0.9625):
+* Fixed issue where Russian word for "loading.." could cause crash in windowed mode.
+
+===============================================================================
+
+Octodad: Dadliest Catch, Version 1.0 Release
+
+===============================================================================

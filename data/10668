@@ -1,0 +1,25 @@
+varying vec4 Normal;
+varying vec4 WorldPosition;
+
+uniform mat4 world;
+uniform mat4 view;
+uniform mat4 mWorldViewProj;
+
+void main()
+{
+   WorldPosition = gl_ModelViewMatrix * gl_Vertex;
+
+   // Calculate view direction from the eye to the surface, unnormalized
+   vec3 eyePosition = (gl_ModelViewMatrixInverse * vec4(0.0, 0.0, 0.0, 1.0)).xyz;    
+ 
+   Normal.xyz = normalize(gl_NormalMatrix * gl_Normal);
+   
+   // Angle between vertex normal and camera direction
+   Normal.w = dot(Normal.xyz, normalize(-eyePosition.xyz - WorldPosition.xyz));
+   
+   gl_TexCoord[0] = gl_MultiTexCoord0;
+   
+   gl_Position = mWorldViewProj * gl_Vertex;
+}
+
+

@@ -1,0 +1,31 @@
+// ****************************************************************************
+//                              Input Parameters
+// ****************************************************************************
+varying mat3 TangentToWorld;
+varying vec4 WorldPosition;
+
+// ****************************************************************************
+//                              Standard Parameters
+// ****************************************************************************
+uniform vec3 mCameraPosition;
+uniform vec4 mHighlightColor;
+uniform float mAlphaOverride;
+
+// ****************************************************************************
+//                                 PIXEL SHADER
+// ****************************************************************************
+void main()
+{
+	vec3 N = TangentToWorld[2];
+	N = normalize(N);
+
+	vec3 V = normalize(mCameraPosition - WorldPosition.xyz);
+
+	vec4 diffuseColor = vec4(0.0, 0.0, 0.0, 1.0);
+	diffuseColor = clamp(diffuseColor, vec4(0.0), vec4(1.0));
+	diffuseColor.rgb += mHighlightColor.rgb;
+	diffuseColor.rgb *= ((1.0 - clamp(dot(-N,V), 0.0, 1.0)) * 0.5) * ((1.0 - clamp(dot(-N,V), 0.0, 1.0)) * 0.5) * 16.0;
+	diffuseColor.rgb *= mAlphaOverride;
+
+	gl_FragColor = diffuseColor;
+}

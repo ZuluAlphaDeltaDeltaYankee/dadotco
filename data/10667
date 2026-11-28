@@ -1,0 +1,79 @@
+varying vec4 Normal;
+varying vec4 WorldPosition;
+
+uniform sampler2D diffuseSampler;
+uniform vec4 lightPositions0;
+uniform vec4 lightPositions1;
+uniform vec4 lightPositions2;
+uniform float lightFalloffs0;
+uniform float lightFalloffs1;
+uniform float lightFalloffs2;
+uniform float lightRanges0;
+uniform float lightRanges1;
+uniform float lightRanges2;   
+uniform vec4 lightColors0;
+uniform vec4 lightColors1;
+uniform vec4 lightColors2;                                                     
+uniform vec4 ambientLightColor;
+uniform vec4 highlightColor;
+uniform bool isHighlighted;
+uniform float alphaOverride;
+
+void main()
+{
+   // *************************************************************************
+   //                    Set the diffuse color
+   // *************************************************************************
+   vec4 diffuseColor = texture2D(diffuseSampler, gl_TexCoord[0].xy);
+   vec4 color = ambientLightColor * diffuseColor;
+   
+   // *************************************************************************
+   //                        Calculate the point lights
+   // *************************************************************************
+    
+   vec3 lightVector = lightPositions0.xyz - WorldPosition.xyz;
+   float baseIntensity = pow(
+      clamp((lightRanges0 - length(lightVector)) / lightRanges0, 0.0, 1.0),
+      lightFalloffs0);
+   float diffuseIntensity = clamp(
+      max(0.0, dot(normalize(lightVector), normalize(Normal.xyz))), 0.0, 1.0);
+   color += diffuseIntensity * lightColors0 *  diffuseColor * baseIntensity;
+   
+   /*lightVector = lightPositions1.xyz - WorldPosition.xyz;
+   baseIntensity = pow(
+      clamp((lightRanges1 - length(lightVector)) / lightRanges1, 0.0, 1.0),
+      lightFalloffs1);
+   diffuseIntensity = clamp(
+      max(0.0, dot(normalize(lightVector), normalize(Normal.xyz))), 0.0, 1.0);
+   color += diffuseIntensity * lightColors1 *  diffuseColor * baseIntensity;
+   
+   lightVector = lightPositions2.xyz - WorldPosition.xyz;
+   baseIntensity = pow(
+      clamp((lightRanges2 - length(lightVector)) / lightRanges2, 0.0, 1.0),
+      lightFalloffs2);
+   diffuseIntensity = clamp(
+      max(0.0, dot(normalize(lightVector), normalize(Normal.xyz))), 0.0, 1.0);
+   color += diffuseIntensity * lightColors2 *  diffuseColor * baseIntensity; */
+
+   
+   // *************************************************************************
+   //                   Calculate additional object highlight
+   // *************************************************************************
+   if (isHighlighted)
+   {
+      color.rgb = mix(highlightColor.rgb, color.rgb,  min(1.0, Normal.w * 2.0));
+      color.rgb += (highlightColor.rgb * 0.2);
+   }
+   
+   // *************************************************************************
+   //                   Calculate Transparency
+   // ************************************************************************* 
+   if (alphaOverride < 1.0)
+   {  
+      color.a *= mix(0.0, 1.0, 0.5 - Normal.w);
+      color.a = max(0.0, color.a);
+      color.a += alphaOverride;
+   }
+    
+   gl_FragColor = color;
+}
