@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Octodad: Dadliest Catch</title>
+<title>OctodadDadliestCatch</title>
 <link rel="icon" href="favicon.ico">
 <style>
   :root { color-scheme: dark; }
@@ -11,7 +11,17 @@
   canvas { position: absolute; inset: 0; margin: auto; max-width: 100%; max-height: 100%; aspect-ratio: 1280 / 720;
            width: 100%; height: auto; outline: none; }
   @media (min-aspect-ratio: 1280 / 720) { canvas { width: auto; height: 100%; } }
-  #status { position: fixed; left: 16px; bottom: 12px; font: 13px system-ui, sans-serif; color: #9a9a9a; pointer-events: none; }
+  #loader { position: fixed; left: 50%; bottom: 36px; transform: translateX(-50%); width: min(320px, 70vw); text-align: center;
+            pointer-events: none; transition: opacity .6s ease; }
+  #loader.done { opacity: 0; }
+  #status { font: 600 13px/1.2 'Avenir Next', 'Futura', 'Segoe UI', system-ui, sans-serif; letter-spacing: .6px; color: #fff;
+            text-shadow: 0 1px 3px rgba(0,0,0,.8); min-height: 1.2em; }
+  #bar { position: relative; height: 5px; margin-top: 10px; border-radius: 3px; background: rgba(255,255,255,.14); overflow: hidden;
+         box-shadow: 0 0 0 1px rgba(255,255,255,.06); }
+  #bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 3px;
+           background: linear-gradient(90deg, #ff6f3c, #ffb35c); box-shadow: 0 0 10px rgba(255,140,70,.7); transition: width .25s ease; }
+  #bar.busy i { width: 30%; transition: none; animation: uewslide 1.1s ease-in-out infinite; }
+  @keyframes uewslide { from { left: -30%; } to { left: 100%; } }
   #fps { position: fixed; left: 8px; top: 6px; font: 600 13px ui-monospace, Consolas, monospace; color: #e8e8e8; background: #000a;
          padding: 2px 6px; border-radius: 4px; pointer-events: none; display: none; }
 </style>
@@ -45,7 +55,7 @@
         window.uewResArgs = [ `-ResX=${w}`, `-ResY=${h}` ];
     }
 })()</script>
-<div id="status">Loading…</div>
+<div id="loader"><div id="status">Loading…</div><div id="bar"><i></i></div></div>
 <div id="fps"></div>
 <script>(() => {
     const el = document.getElementById("fps");
@@ -119,13 +129,18 @@ var Module = {
     },
     onRuntimeInitialized: () => {
         status.textContent = "";
+        document.getElementById("loader").classList.add("done");
     }
 };
 
 if (parts.length) {
     Module.instantiateWasm = (imports, done) => {
-        let got = 0;
+        let got = 0, total = 0;
         const res = parts.map(u => fetch(u));
+        const bar = document.getElementById("bar"), fill = bar.firstChild;
+        Promise.all(res).then(rs => {
+            total = rs.reduce((a, r) => a + (+r.headers.get("content-length") || 0), 0);
+        }).catch(() => {});
         const body = new ReadableStream({
             async start(ctl) {
                 for (let i = 0; i < res.length; i++) {
@@ -136,11 +151,16 @@ if (parts.length) {
                         const {done: end, value: value} = await rd.read();
                         if (end) break;
                         got += value.length;
-                        status.textContent = `Loading code ${Math.round(got / 1048576)} MB`;
+                        if (total) {
+                            const f = Math.min(1, got / total);
+                            fill.style.width = (f * 100).toFixed(1) + "%";
+                            status.textContent = `Loading ${Math.round(f * 100)}%`;
+                        } else status.textContent = `Loading ${Math.round(got / 1048576)} MB`;
                         ctl.enqueue(value);
                     }
                 }
-                status.textContent = "Compiling…";
+                status.textContent = "Starting…";
+                bar.classList.add("busy");
                 ctl.close();
             }
         });

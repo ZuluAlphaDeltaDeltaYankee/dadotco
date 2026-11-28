@@ -3927,7 +3927,7 @@ var UTF8ToString_cache = {};
 
 var UTF8ToString = (ptr, maxBytesToRead, ignoreNul) => {
   ptr >>>= 0;
-  var useCache = maxBytesToRead == null && ptr >= 1024 && ptr < 2899884;
+  var useCache = maxBytesToRead == null && ptr >= 1024 && ptr < 2900028;
   if (useCache) {
     var rtn = UTF8ToString_cache[ptr];
     if (rtn != null) {
@@ -10640,7 +10640,7 @@ Module["FS_createDataFile"] = FS_createDataFile;
 Module["FS_createLazyFile"] = FS_createLazyFile;
 
 var ASM_CONSTS = {
-  4096656: () => {
+  4096800: () => {
     if (Module.uewExit) Module.uewExit();
   }
 };
